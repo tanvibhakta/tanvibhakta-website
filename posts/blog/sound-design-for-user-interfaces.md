@@ -1,5 +1,5 @@
 ---
-title: Sound Design for User Interfaces
+title: Sound Design for whimsical interfaces
 publishedOn: 2026-11-16T17:11:00+05:30
 draft: true
 audio: ""
