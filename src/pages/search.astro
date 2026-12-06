@@ -1,0 +1,108 @@
+---
+import { Icon } from "astro-icon/components";
+import ProseLayout from "../layouts/ProseLayout.astro";
+import { SECTIONS, STANDALONE_PAGES } from "../content.config";
+import { SEARCH_COLLECTIONS } from "../utils/search-collections";
+
+// The full results page: what the nav's search box submits to. Searching
+// happens in the browser (src/utils/search.ts), so this page is only the
+// form and an empty list for search-page.ts to fill.
+const filters = SEARCH_COLLECTIONS.map((name) => ({
+  value: name,
+  label: name === "pages" ? "Pages" : SECTIONS[name].title,
+}));
+
+// Sort orders, in the order the sort button steps through them; the label
+// is its tooltip and accessible name. "" is best match.
+const sorts = [
+  { value: "", label: "Best match", icon: "lucide:sparkles" },
+  { value: "newest", label: "Newest first", icon: "lucide:arrow-down" },
+  { value: "oldest", label: "Oldest first", icon: "lucide:arrow-up" },
+];
+---
+
+{
+  // No frontmatter title: the page draws its own heading so the result
+  // count can sit beside it. The tab title still comes from the route.
+}
+<ProseLayout>
+  <header class="mb-4 flex flex-wrap items-baseline gap-x-4">
+    <h1 class="mb-0">{STANDALONE_PAGES.search.title}</h1>
+    <p id="search-status" aria-live="polite" class="m-0 text-stone-500"></p>
+  </header>
+  <form id="search-page" action="/search" role="search" class="not-prose">
+    <input
+      type="search"
+      name="q"
+      aria-label="Search this site"
+      autocomplete="off"
+      class="w-full rounded-full border-stone-300 px-5 text-lg focus:border-stone-500 focus:ring-stone-500"
+    />
+    {
+      // One line under the box. Left, as text: "All", then each collection
+      // that has matches, with its count; the chosen one is underlined.
+      // The choices are radio buttons, visually hidden but still focusable.
+      // Right: one small button showing the current sort order as an icon;
+      // each click moves to the next order. search-page.ts fills the counts,
+      // hides the collections with none, names the button, and shows the
+      // line once there are results.
+    }
+    <div
+      data-search-controls
+      hidden
+      class="mt-3 flex flex-wrap items-center justify-between gap-x-8 gap-y-1 px-5 text-sm text-stone-500"
+    >
+      <fieldset
+        class="flex flex-wrap gap-x-4 gap-y-1 [font-variant:small-caps] tracking-wide"
+      >
+        <legend class="sr-only">Show results from</legend>
+        {
+          [{ value: "", label: "All" }, ...filters].map(({ value, label }) => (
+            <label>
+              <input
+                type="radio"
+                name="in"
+                value={value}
+                checked={value === ""}
+                class="peer sr-only"
+              />
+              <span class="cursor-pointer underline-offset-4 hover:text-stone-800 peer-checked:text-stone-800 peer-checked:underline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary">
+                {label}
+                <span data-count />
+              </span>
+            </label>
+          ))
+        }
+      </fieldset>
+      <button
+        type="button"
+        data-search-sort
+        class="cursor-pointer rounded hover:text-stone-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      >
+        {
+          sorts.map(({ value, label, icon }) => (
+            <span data-order={value} data-label={label} hidden={value !== ""}>
+              <Icon name={icon} size={16} />
+            </span>
+          ))
+        }
+      </button>
+    </div>
+  </form>
+
+  <ul
+    id="search-page-results"
+    class="not-prose list-none mt-6 -mx-4 p-0 divide-y divide-stone-200"
+  >
+  </ul>
+  <noscript>
+    <p>
+      Search runs in your browser and needs JavaScript. The
+      <a href="/sitemap">sitemap</a> lists every section instead.
+    </p>
+  </noscript>
+</ProseLayout>
+
+<script>
+  import "../scripts/search-page";
+</script>
