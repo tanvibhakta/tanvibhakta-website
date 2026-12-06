@@ -113,7 +113,11 @@ const audioSchema = {
 
 const blog = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "./posts/blog/" }),
-  schema: collectionSchema.extend(audioSchema),
+  schema: collectionSchema.extend(audioSchema).extend({
+    // Set by hand when an old post is ported or substantially edited;
+    // shown next to the publish date when the two differ.
+    lastUpdatedOn: z.date().optional(),
+  }),
 });
 
 const weeknotes = defineCollection({

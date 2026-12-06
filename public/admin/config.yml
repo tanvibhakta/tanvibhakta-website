@@ -45,6 +45,18 @@ collections:
           default: true,
           required: false,
         }
+      # Optional and never prefilled: set by hand when an old post is ported
+      # or substantially edited.
+      - {
+          label: Last Updated,
+          name: lastUpdatedOn,
+          widget: datetime,
+          date_format: YYYY-MM-DD,
+          time_format: "HH:mm",
+          format: "YYYY-MM-DDTHH:mm:ssZ",
+          default: "",
+          required: false,
+        }
       # Raw mode first, so the editor opens on markdown source. In rich text
       # mode, pasted markdown is treated as literal prose and saved escaped
       # (\*x\*, \>, \---), which renders as visible symbols. See
