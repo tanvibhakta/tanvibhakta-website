@@ -3,8 +3,10 @@ import {
   createSearchIndex,
   excerpt,
   search,
+  sortHits,
   wordEndings,
   type SearchDoc,
+  type SearchHit,
 } from "../src/utils/search";
 import { markdownToText, mdxToText } from "../src/utils/markdown-text";
 import { SEARCH_COLLECTIONS } from "../src/utils/search-collections";
@@ -110,6 +112,37 @@ describe("search", () => {
   test("returns the stored document with each hit", () => {
     const [hit] = search(index, "meetup");
     expect(hit.doc).toEqual(docs[3]);
+  });
+});
+
+describe("sortHits", () => {
+  const hit = (href: string, time?: number): SearchHit => ({
+    doc: doc({ href, time }),
+    terms: [],
+  });
+  const hits = [hit("/b", 2), hit("/undated"), hit("/c", 3), hit("/a", 1)];
+  const order = (sorted: SearchHit[]) => sorted.map((h) => h.doc.href);
+
+  test("keeps best-match order by default", () => {
+    expect(sortHits(hits, "")).toBe(hits);
+  });
+
+  test("newest first, undated last", () => {
+    expect(order(sortHits(hits, "newest"))).toEqual([
+      "/c",
+      "/b",
+      "/a",
+      "/undated",
+    ]);
+  });
+
+  test("oldest first, undated still last", () => {
+    expect(order(sortHits(hits, "oldest"))).toEqual([
+      "/a",
+      "/b",
+      "/c",
+      "/undated",
+    ]);
   });
 });
 

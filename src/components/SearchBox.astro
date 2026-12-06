@@ -13,6 +13,9 @@
 // Without JavaScript that link simply goes to /search. With it,
 // nav-search.ts opens this box instead: results appear underneath as you
 // type, and Enter submits the form to /search for the full list.
+//
+// The magnifying glass is src/icons/search.svg, drawn for this site: Lucide's
+// "search" with a smaller lens and a longer handle.
 import { Icon } from "astro-icon/components";
 ---
 
@@ -32,7 +35,7 @@ import { Icon } from "astro-icon/components";
   role="search"
   class="absolute inset-0 flex items-center gap-3 bg-stone-100 opacity-0 [clip-path:inset(0_0_0_100%)] transition-[clip-path,opacity] duration-200 ease-out motion-reduce:transition-none data-open:opacity-100 data-open:[clip-path:inset(0)]"
 >
-  <Icon name="lucide:search" size={20} class="shrink-0 text-stone-500" />
+  <Icon name="search" size={20} class="shrink-0 text-stone-500" />
   <input
     type="search"
     name="q"

@@ -1,7 +1,11 @@
 import type { APIRoute } from "astro";
 import { SECTIONS, STANDALONE_PAGES } from "../content.config";
 import { getEntryPath, getPublishedEntries } from "../utils/collections";
-import { formatLongDate, formatNoteTimestamp } from "../utils/date-helpers";
+import {
+  formatLongDate,
+  formatNoteTimestamp,
+  noteWallClockToInstant,
+} from "../utils/date-helpers";
 import { markdownToText, mdxToText } from "../utils/markdown-text";
 import { getNoteSlugs } from "../utils/notes";
 import { SEARCH_COLLECTIONS } from "../utils/search-collections";
@@ -65,6 +69,13 @@ export const GET: APIRoute = async () => {
               ? isNote
                 ? formatNoteTimestamp(publishedOn)
                 : formatLongDate(publishedOn)
+              : undefined,
+            // Notes store a naive IST wall clock; sorting needs the instant.
+            time: publishedOn
+              ? (isNote
+                  ? noteWallClockToInstant(publishedOn)
+                  : publishedOn
+                ).getTime()
               : undefined,
             text: markdownToText(entry.body ?? ""),
           };

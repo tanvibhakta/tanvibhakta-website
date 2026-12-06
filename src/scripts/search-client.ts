@@ -1,11 +1,12 @@
 // Browser side of search, shared by the nav's search box and the /search
 // page: loads the index once, and renders a hit into the page.
-import type { SearchData, SearchHit } from "../utils/search";
+import type { SearchData, SearchHit, SortOrder } from "../utils/search";
 
 export interface SearchEngine {
   /** Collection key → display label, in display order. */
   collections: Record<string, string>;
   find(query: string): SearchHit[];
+  sort(hits: SearchHit[], order: SortOrder): SearchHit[];
   /** A result row for `hit`, cloned from the page's result template. */
   render(hit: SearchHit, query: string): HTMLElement;
 }
@@ -30,7 +31,7 @@ export function fetchSearchData(): Promise<SearchData> {
  */
 export function loadSearch(): Promise<SearchEngine> {
   engine ??= Promise.all([fetchSearchData(), import("../utils/search")]).then(
-    ([data, { createSearchIndex, search, excerpt }]) => {
+    ([data, { createSearchIndex, search, sortHits, excerpt }]) => {
       const index = createSearchIndex(data.docs);
       // SearchBox.astro carries the template, so every page with a nav has it.
       const template = document.querySelector<HTMLTemplateElement>(
@@ -40,6 +41,7 @@ export function loadSearch(): Promise<SearchEngine> {
       return {
         collections: data.collections,
         find: (query) => search(index, query),
+        sort: sortHits,
         render({ doc, terms }, query) {
           const row = template.content.firstElementChild!.cloneNode(
             true,

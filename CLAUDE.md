@@ -109,7 +109,8 @@ rehype plugins (`.anchor-link`) belong in `src/styles/global.css`.
 - Two surfaces share that index (`src/scripts/search-client.ts`): the
   magnifying glass opens `SearchBox.astro` over the nav bar (in `Nav.astro`
   and the home page's `Header.astro`) with the top matches underneath, and
-  Enter goes to `/search`, the full results with collection chips.
+  Enter goes to `/search`, the full results, which can be narrowed to one
+  collection and sorted by best match, newest or oldest.
 - A new collection becomes searchable by adding it to
   `src/utils/search-collections.ts`; a test fails until it is.
 - Hand-built pages come from `STANDALONE_PAGES`, filed under Pages: `.astro`

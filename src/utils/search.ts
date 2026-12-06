@@ -46,6 +46,8 @@ export interface SearchDoc {
    * by this instead of a title, so theirs is a full timestamp.
    */
   date?: string;
+  /** Publish time in milliseconds, for sorting by date. */
+  time?: number;
   /** The body as plain text. */
   text: string;
 }
@@ -74,7 +76,7 @@ export function createSearchIndex(docs: SearchDoc[]): MiniSearch<SearchDoc> {
   const index = new MiniSearch<SearchDoc>({
     idField: "href",
     fields: [...WORD_FIELDS, ...ENDING_FIELDS],
-    storeFields: ["href", "collection", "title", "date", "text"],
+    storeFields: ["href", "collection", "title", "date", "time", "text"],
     // The endings fields read the same source text as the word fields.
     extractField: (doc, field) =>
       doc[field.replace(/Endings$/, "") as "title" | "text"],
@@ -137,10 +139,29 @@ export function search(
       collection: result.collection,
       title: result.title,
       date: result.date,
+      time: result.time,
       text: result.text,
     },
     terms: result.terms,
   }));
+}
+
+/** "" keeps search()'s own order: best match first. */
+export type SortOrder = "" | "newest" | "oldest";
+
+/**
+ * Hits reordered by publish date. Undated documents (hand-built pages) go
+ * last either way, and ties keep their best-match order.
+ */
+export function sortHits(hits: SearchHit[], order: SortOrder): SearchHit[] {
+  if (!order) return hits;
+  const direction = order === "newest" ? -1 : 1;
+  return [...hits].sort((a, b) => {
+    const [x, y] = [a.doc.time, b.doc.time];
+    if (x === undefined || y === undefined)
+      return Number(x === undefined) - Number(y === undefined);
+    return (x - y) * direction;
+  });
 }
 
 export interface ExcerptPart {
