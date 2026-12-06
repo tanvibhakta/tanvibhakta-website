@@ -118,5 +118,5 @@ export async function loadLinkData() {
     });
   });
 
-  return { census, titles, records };
+  return { census, titles, records, sources: [...posts, ...pages] };
 }

@@ -2,7 +2,8 @@
 import ProseLayout from "../layouts/ProseLayout.astro";
 import StatsList, { type StatsRow } from "../components/StatsList.astro";
 import { loadLinkData, type LinkRecord } from "../utils/link-records";
-import { STANDALONE_PAGES } from "../content.config";
+import { SECTIONS, STANDALONE_PAGES } from "../content.config";
+import { buildWordStats } from "../utils/word-stats";
 import {
   groupOutgoing,
   PEOPLE_HEADING,
@@ -12,7 +13,21 @@ import {
 import people from "../data/people.json";
 import platforms from "../data/platforms.json";
 
-const { census, titles, records } = await loadLinkData();
+const { census, titles, records, sources } = await loadLinkData();
+
+const sectionOf = (collection: string) =>
+  collection in SECTIONS ? SECTIONS[collection as keyof typeof SECTIONS] : null;
+const words = buildWordStats(
+  sources.map((source) => ({
+    section: sectionOf(source.collection)?.title ?? "Pages",
+    sectionHref: sectionOf(source.collection)?.href,
+    year: source.data.publishedOn?.getFullYear(),
+    body: source.body ?? "",
+  })),
+);
+const n = (count: number) => count.toLocaleString("en-US");
+const posts = (count: number) =>
+  `${n(count)} ${count === 1 ? "post" : "posts"}`;
 
 const internalRows: StatsRow[] = census.internal.map(({ target, count }) => ({
   label: target,
@@ -39,6 +54,34 @@ for (const r of records)
 ---
 
 <ProseLayout frontmatter={STANDALONE_PAGES.stats}>
+  <h2>Words</h2>
+  <p>
+    {n(words.words)} words in {posts(words.posts)}
+  </p>
+  {
+    [
+      { heading: "By section", tallies: words.bySection },
+      { heading: "By year", tallies: words.byYear },
+    ].map(({ heading, tallies }) => (
+      <section>
+        <h3>{heading}</h3>
+        <ul class="stats-list">
+          {tallies.map((tally) => (
+            <li>
+              {tally.href ? (
+                <a href={tally.href}>{tally.label}</a>
+              ) : (
+                tally.label
+              )}{" "}
+              <span class="text-[0.8rem] opacity-60">
+                {posts(tally.posts)}, {n(tally.words)} words
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
   <h2>Links</h2>
   <p>An overview of all the places I have linked to from this blog.</p>
   <section>

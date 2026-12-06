@@ -3,10 +3,10 @@ import type { TargetCount } from "../utils/link-census";
 import type { LinkRecord } from "../utils/link-records";
 
 /**
- * One ranked list on /stats. Each row reads like a book index: the label, a
- * dotted leader, then its count. A row with one URL links its label straight
- * to it; a row with several lists them underneath in small run-in text,
- * always open. Every URL carries one ↩ per mention, back to the paragraph it
+ * One ranked list on /stats. Each row is its label, then its count in small
+ * muted text ("3 links"). A row with one URL links its label straight
+ * to it; a row with several is collapsed, and opens to list them in small
+ * text, one per line. Every URL carries one ↩ per mention, back to the paragraph it
  * was written in. Rows under FOLD_BELOW mentions fold into one collapsed,
  * alphabetical list in the same format.
  */
@@ -72,10 +72,13 @@ const rowHtml = (row: StatsRow) => {
     : `<span class="runin">${row.urls
         .map(
           (url) =>
-            `<a href="${escape(url.target)}">${escape(runinLabel(row, url.target))}</a>${backHtml(url.target)}`,
+            `<span class="block"><a href="${escape(url.target)}">${escape(runinLabel(row, url.target))}</a>${backHtml(url.target)}</span>`,
         )
-        .join(`<span class="opacity-40"> · </span>`)}</span>`;
-  return `<li><div class="leader"><span class="label">${label}</span><span class="dots" aria-hidden="true"></span><span class="n">${row.count}</span></div>${runin}</li>`;
+        .join("")}</span>`;
+  const head = `<span class="label">${label}</span> <span class="n">${row.count} ${row.count === 1 ? "link" : "links"}</span>`;
+  return single
+    ? `<li>${head}</li>`
+    : `<li><details><summary class="cursor-pointer">${head}</summary>${runin}</details></li>`;
 };
 const listHtml = (list: StatsRow[]) =>
   `<ul class="stats-list">${list.map(rowHtml).join("")}</ul>`;
@@ -105,29 +108,16 @@ const listHtml = (list: StatsRow[]) =>
     padding-left: 0;
   }
 
-  /* Label ···· count, like a book index. */
-  :global(.stats-list .leader) {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-  }
+  /* Label, then its count in the same small muted text as the word counts. */
   :global(.stats-list .label) {
-    min-width: 0;
     overflow-wrap: anywhere;
   }
-  :global(.stats-list .dots) {
-    flex: 1 1 auto;
-    min-width: 1.5rem;
-    border-bottom: 1px dotted var(--color-stone-300);
-    transform: translateY(-0.3em);
-  }
   :global(.stats-list .n) {
-    font-variant-numeric: tabular-nums;
-    font-size: 0.9rem;
+    font-size: 0.8rem;
     opacity: 0.6;
   }
 
-  /* A row's URLs as small run-in text, always visible. */
+  /* A row's URLs as small text, one per line, shown when the row is opened. */
   :global(.stats-list .runin) {
     display: block;
     font-size: 0.8rem;
