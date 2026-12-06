@@ -12,14 +12,22 @@ const chips = SEARCH_COLLECTIONS.map((name) => ({
 }));
 ---
 
-<ProseLayout frontmatter={STANDALONE_PAGES.search}>
+{
+  // No frontmatter title: the page draws its own heading so the result
+  // count can sit beside it. The tab title still comes from the route.
+}
+<ProseLayout>
+  <header class="mb-4 flex flex-wrap items-baseline gap-x-4">
+    <h1 class="mb-0">{STANDALONE_PAGES.search.title}</h1>
+    <p id="search-status" aria-live="polite" class="m-0 text-stone-500"></p>
+  </header>
   <form id="search-page" action="/search" role="search" class="not-prose">
     <input
       type="search"
       name="q"
       aria-label="Search this site"
       autocomplete="off"
-      class="w-full rounded border-stone-300 text-lg focus:border-stone-500 focus:ring-stone-500"
+      class="w-full rounded-full border-stone-300 px-5 text-lg focus:border-stone-500 focus:ring-stone-500"
     />
     {
       // Checking none searches everything. The chip is the label's span;
@@ -46,10 +54,9 @@ const chips = SEARCH_COLLECTIONS.map((name) => ({
     </fieldset>
   </form>
 
-  <p id="search-status" aria-live="polite" class="text-sm text-stone-500"></p>
   <ul
     id="search-page-results"
-    class="not-prose list-none m-0 -mx-4 p-0 divide-y divide-stone-200"
+    class="not-prose list-none mt-6 -mx-4 p-0 divide-y divide-stone-200"
   >
   </ul>
   <noscript>
