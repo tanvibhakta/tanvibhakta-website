@@ -93,6 +93,9 @@ rehype plugins (`.anchor-link`) belong in `src/styles/global.css`.
 
 - `/stats` counts every link in published posts' and pages' markdown at
   build time (`src/utils/link-census.ts`).
+- It also counts words per section and per year
+  (`src/utils/word-stats.ts`), with the same counter as each post's
+  "min read".
 - Outgoing links are filed by two hand-maintained files: `src/data/people.json`
   (a name and the sites that are theirs) wins first, then
   `src/data/platforms.json` (section heading → domains, e.g. Aggregators,
