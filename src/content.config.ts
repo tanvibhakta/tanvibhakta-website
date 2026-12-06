@@ -78,6 +78,11 @@ export const STANDALONE_PAGES = {
     title: "Subscribe",
     description: "RSS feeds for every section",
   },
+  search: {
+    href: "/search",
+    title: "Search",
+    description: "",
+  },
   stats: {
     href: "/stats",
     title: "Stats",

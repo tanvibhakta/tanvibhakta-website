@@ -1,0 +1,105 @@
+---
+// The search box that takes over a nav bar, with its results panel. Shared
+// by the site nav (Nav.astro) and the home page's header (Header.astro).
+//
+// Place it as the last child of a `relative` element — the bar it should
+// cover — next to a link carrying `data-search-open`:
+//
+//   <div class="relative …">
+//     … <a href="/search" data-search-open aria-label="Search">…</a> …
+//     <SearchBox />
+//   </div>
+//
+// Without JavaScript that link simply goes to /search. With it,
+// nav-search.ts opens this box instead: results appear underneath as you
+// type, and Enter submits the form to /search for the full list.
+import { Icon } from "astro-icon/components";
+---
+
+{
+  // Always the bar's full size; closed, it is clipped away to nothing at its
+  // right edge, and opening it wipes it in leftwards. Animating clip-path
+  // rather than width means the browser never re-lays-out the bar mid-
+  // animation. Its own background hides the bar's contents underneath.
+  // `inert` keeps the closed box out of the tab order and lets clicks
+  // through; nav-search.ts lifts it on opening.
+}
+<form
+  id="nav-search"
+  data-search-form
+  inert
+  action="/search"
+  role="search"
+  class="absolute inset-0 flex items-center gap-3 bg-stone-100 opacity-0 [clip-path:inset(0_0_0_100%)] transition-[clip-path,opacity] duration-200 ease-out motion-reduce:transition-none data-open:opacity-100 data-open:[clip-path:inset(0)]"
+>
+  <Icon name="lucide:search" size={20} class="shrink-0 text-stone-500" />
+  <input
+    type="search"
+    name="q"
+    aria-label="Search this site"
+    placeholder="Search"
+    autocomplete="off"
+    class="min-w-0 flex-1 border-0 border-b border-stone-400 bg-transparent px-0 py-1 text-lg focus:border-stone-800 focus:ring-0 [&::-webkit-search-cancel-button]:hidden"
+  />
+  <button
+    type="button"
+    data-search-close
+    aria-label="Close search"
+    class="shrink-0 cursor-pointer text-stone-500 hover:text-stone-800 transition-colors"
+  >
+    <Icon name="lucide:x" size={20} />
+  </button>
+</form>
+
+{
+  // Matches for what's typed so far. As tall as its results; nav-search.ts
+  // caps it at the space left below the bar, so the list only scrolls when
+  // the screen really is too short for it.
+}
+<div
+  data-search-panel
+  hidden
+  class="absolute top-full inset-x-0 z-20 mt-2 flex flex-col rounded border border-stone-300 bg-stone-50 text-left text-base shadow-lg"
+>
+  <ul
+    data-search-results
+    class="list-none m-0 p-0 divide-y divide-stone-200 overflow-y-auto"
+  >
+  </ul>
+  <p data-search-empty hidden class="m-0 px-4 py-3 text-stone-500">
+    Nothing found.
+  </p>
+  <a
+    href="/search"
+    data-search-all
+    hidden
+    class="block border-t border-stone-200 px-4 py-2 text-sm [font-variant:small-caps] tracking-wide"
+    >See all results</a
+  >
+</div>
+
+{
+  // One search result, cloned by search-client.ts for the panel above and
+  // for the /search page.
+}
+<template id="search-result-template">
+  <li>
+    <a
+      href="/search"
+      class="block px-4 py-3 text-inherit! no-underline hover:bg-stone-200/60 focus-visible:bg-stone-200/60"
+    >
+      <span data-part="title" class="font-semibold text-primary"></span>
+      <span
+        data-part="meta"
+        class="ml-2 text-sm text-stone-500 [font-variant:small-caps] tracking-wide"
+      ></span>
+      <span
+        data-part="excerpt"
+        class="mt-1 block text-sm leading-snug text-stone-600"></span>
+    </a>
+  </li>
+</template>
+
+<script>
+  import "../scripts/nav-search";
+</script>

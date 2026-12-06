@@ -1,5 +1,6 @@
 ---
-
+import { Icon } from "astro-icon/components";
+import SearchBox from "./SearchBox.astro";
 ---
 
 <header
@@ -9,9 +10,27 @@
     <a class="text-neutral-800!" href="https://tanvibhakta.in/">Tanvi Bhakta</a>
   </h1>
 
-  <nav class="flex flex-wrap mobile-landscape:gap-4 gap-8 sm:text-2xl">
-    <a href="/work">Work</a>
-    <a href="/blog">Blog</a>
-    <a href="/weeknotes">Weeknotes</a>
-  </nav>
+  {
+    // The bar <SearchBox> covers when open. Wider than the links, so the
+    // box and its results have room; capped to the screen on phones.
+  }
+  <div class="relative flex w-[min(42rem,calc(100vw-3rem))] justify-center">
+    <nav
+      class="flex flex-wrap items-center mobile-landscape:gap-4 gap-8 sm:text-2xl"
+    >
+      <a href="/work">Work</a>
+      <a href="/blog">Blog</a>
+      <a href="/weeknotes">Weeknotes</a>
+      <a
+        href="/search"
+        data-search-open
+        aria-label="Search"
+        aria-expanded="false"
+        aria-controls="nav-search"
+      >
+        <Icon name="lucide:search" size={24} />
+      </a>
+    </nav>
+    <SearchBox />
+  </div>
 </header>

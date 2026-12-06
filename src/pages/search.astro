@@ -1,0 +1,65 @@
+---
+import ProseLayout from "../layouts/ProseLayout.astro";
+import { SECTIONS, STANDALONE_PAGES } from "../content.config";
+import { SEARCH_COLLECTIONS } from "../utils/search-collections";
+
+// The full results page: what the nav's search box submits to. Searching
+// happens in the browser (src/utils/search.ts), so this page is only the
+// form and an empty list for search-page.ts to fill.
+const chips = SEARCH_COLLECTIONS.map((name) => ({
+  value: name,
+  label: name === "pages" ? "Pages" : SECTIONS[name].title,
+}));
+---
+
+<ProseLayout frontmatter={STANDALONE_PAGES.search}>
+  <form id="search-page" action="/search" role="search" class="not-prose">
+    <input
+      type="search"
+      name="q"
+      aria-label="Search this site"
+      autocomplete="off"
+      class="w-full rounded border-stone-300 text-lg focus:border-stone-500 focus:ring-stone-500"
+    />
+    {
+      // Checking none searches everything. The chip is the label's span;
+      // the checkbox itself is visually hidden but still focusable.
+    }
+    <fieldset class="mt-3 flex flex-wrap gap-2">
+      <legend class="sr-only">Limit to</legend>
+      {
+        chips.map(({ value, label }) => (
+          <label>
+            <input
+              type="checkbox"
+              name="in"
+              value={value}
+              class="peer sr-only"
+            />
+            <span class="inline-block rounded-full border border-stone-300 px-3 py-0.5 text-sm text-stone-600 [font-variant:small-caps] tracking-wide transition-colors cursor-pointer hover:border-stone-500 peer-checked:border-stone-800 peer-checked:bg-stone-800 peer-checked:text-stone-50 peer-focus-visible:ring-2 peer-focus-visible:ring-primary">
+              {label}
+              <span data-count={value} />
+            </span>
+          </label>
+        ))
+      }
+    </fieldset>
+  </form>
+
+  <p id="search-status" aria-live="polite" class="text-sm text-stone-500"></p>
+  <ul
+    id="search-page-results"
+    class="not-prose list-none m-0 -mx-4 p-0 divide-y divide-stone-200"
+  >
+  </ul>
+  <noscript>
+    <p>
+      Search runs in your browser and needs JavaScript. The
+      <a href="/sitemap">sitemap</a> lists every section instead.
+    </p>
+  </noscript>
+</ProseLayout>
+
+<script>
+  import "../scripts/search-page";
+</script>

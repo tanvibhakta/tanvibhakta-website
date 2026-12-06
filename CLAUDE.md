@@ -100,6 +100,21 @@ rehype plugins (`.anchor-link`) belong in `src/styles/global.css`.
 - A site is `domain` (covers subdomains) or `domain/path` (a profile on a
   shared platform, e.g. `instagram.com/<handle>`).
 
+### Search
+
+- Search runs entirely in the browser. `/search.json` serves every published
+  entry as plain text; the first time search is opened the browser fetches it
+  and builds a MiniSearch index (`src/utils/search.ts`, which explains how
+  inside-word and typo matching work).
+- Two surfaces share that index (`src/scripts/search-client.ts`): the
+  magnifying glass opens `SearchBox.astro` over the nav bar (in `Nav.astro`
+  and the home page's `Header.astro`) with the top matches underneath, and
+  Enter goes to `/search`, the full results with collection chips.
+- A new collection becomes searchable by adding it to
+  `src/utils/search-collections.ts`; a test fails until it is.
+- Hand-built pages come from `STANDALONE_PAGES`, filed under Pages: `.astro`
+  pages are findable by title and blurb only, `.mdx` pages also by their body.
+
 ### Code Quality
 
 - ESLint with TypeScript support configured in `eslint.config.js`
