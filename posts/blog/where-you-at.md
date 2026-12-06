@@ -39,6 +39,10 @@ I'm modifying it to be Bangalore-specific, and proposing it as a [prompt](https:
 ## Responses
 
 IndieWebClub-specific responses will be collected here as and when I hear about them.
+
+- [Abhinav Sarkar](https://abhinavsarkar.net/notes/2026-where-you-at/)
+- [Tanvi Bhakta](/blog/where-am-i-at/)
+
 For a list of responses the world over, check out [all submissions](https://z1nz0l1n.com/26w44/#submissions)
 
 _Thank you to [Atharva](https://atharvaraykar.com/) for reviewing these questions with me._
