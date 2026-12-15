@@ -119,6 +119,15 @@ rehype plugins (`.anchor-link`) belong in `src/styles/global.css`.
 - Hand-built pages come from `STANDALONE_PAGES`, filed under Pages: `.astro`
   pages are findable by title and blurb only, `.mdx` pages also by their body.
 
+### Footnotes
+
+- Markdown footnotes (`[^1]`) render as Astro's GFM footnotes: a numbered
+  list at the bottom of the entry, which feeds link to.
+- On the site, clicking a footnote number also opens a copy of the footnote
+  under the citing paragraph (or at the end of the citing list item),
+  without scrolling (`src/utils/inline-footnotes.ts`, loaded on every page
+  by `Layout.astro`). Without JavaScript the number jumps to the bottom list.
+
 ### Code Quality
 
 - ESLint with TypeScript support configured in `eslint.config.js`
