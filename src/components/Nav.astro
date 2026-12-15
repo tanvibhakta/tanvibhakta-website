@@ -16,19 +16,37 @@ const items: Section[] =
   !current || inMainNav ? [...NAV_ITEMS] : [current, ...NAV_ITEMS];
 ---
 
-<header class="not-prose w-full max-w-5xl mx-auto px-6 md:px-10 my-6">
+{
+  // Below 360px (the narrowest common phone is 360; 320 is the old iPhone
+  // SE) the title, gaps and padding tighten so the four nav items still fit
+  // on one row beside the title.
+}
+<header
+  class="not-prose w-full max-w-5xl mx-auto px-6 max-[22.5rem]:px-4 md:px-10 my-6"
+>
   {
     // The bar the search box covers when open: `relative`, and inside the
     // header's padding, so the box lines up with the title and the links.
   }
-  <div class="relative flex items-center justify-between gap-6">
-    <a href="/" class="text-neutral-800! font-literata text-2xl sm:text-3xl">
+  <div
+    class="relative flex items-center justify-between gap-6 max-[22.5rem]:gap-3"
+  >
+    <a
+      href="/"
+      class="text-neutral-800! font-literata text-2xl max-[22.5rem]:text-xl sm:text-3xl"
+    >
       Tanvi Bhakta
     </a>
 
     <nav aria-label="Primary">
+      {
+        // w-max: the list is as wide as its links and the search icon on one
+        // line, so they never break apart; the title wraps instead. It still
+        // wraps (flex-wrap) only to give the off-nav section its own row on
+        // phones, and that item's w-0 keeps it out of this width.
+      }
       <ul
-        class="flex flex-wrap items-center justify-end list-none p-0 m-0 gap-4 sm:gap-6 sm:text-lg"
+        class="flex flex-wrap w-max items-center justify-end list-none p-0 m-0 gap-4 max-[22.5rem]:gap-3 sm:gap-6 sm:text-lg"
       >
         {
           items.map((item) => (
@@ -36,11 +54,12 @@ const items: Section[] =
               class:list={[
                 // The off-nav section leads on wider screens; on phones it gets
                 // its own row below the main nav. w-0 keeps its label out of
-                // the nav's intrinsic width, so the main row wraps the same as
-                // on pages without an extra item.
+                // the nav's intrinsic width, and -ml-4 cancels the gap it
+                // would add there, so the main row is as wide as on pages
+                // without an extra item.
                 item === current &&
                   !inMainNav &&
-                  "max-sm:order-last max-sm:basis-full max-sm:w-0 max-sm:min-w-0 max-sm:text-right max-sm:whitespace-nowrap",
+                  "max-sm:order-last max-sm:basis-full max-sm:w-0 max-sm:min-w-0 max-sm:-ml-4 max-[22.5rem]:-ml-3 max-sm:text-right max-sm:whitespace-nowrap",
               ]}
             >
               <a
@@ -68,7 +87,10 @@ const items: Section[] =
             aria-expanded="false"
             aria-controls="nav-search"
           >
-            <Icon name="search" size={20} />
+            {
+              // 1em: as tall as the links' text, at every breakpoint.
+            }
+            <Icon name="search" class="size-[1em]" />
           </a>
         </li>
       </ul>
