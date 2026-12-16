@@ -26,6 +26,7 @@ lastUpdatedOn: 2026-11-21
 13. stainless steel litter boxes - The stainless steel boxes marketed for litter are super expensive (3k a box??!). My hunch is that you can simply find existing stainless steel boxes marketed for holding things and not for litter for about 1k. But I want someone else to do the labour of figuring this out for me.
 14. ~~leather case for electronics (tech case) - like the daily objects cases but NOT daily objects. Don't like their quality. Something about 3cm bigger on both dimensions?~~ Changed what I carry out now
 15. a bluetooth mechanical keyboard - Keychron? Brown caps, maybe? NOT 70%, I want the arrow keys seperate. IS that a TKL? or an 80%? Something that feels like the macbook pro keyboard, actually? Should I just get an apple keyboard??? AAA
+16. Any of the [limited edition Satsuma](https://www.sat-suma.com/collections/limited-edition-soap-bars/limiteded) bar soaps. Soaps with novel scents in general delight me (yet another one of those things I love but won't spend money on). Maybe even with a very pretty (yet functional) soap dish to put it on? I used to have a stone/pumice one that fell and broke.
 
 ## Thailand
 
