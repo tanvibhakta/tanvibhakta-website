@@ -71,6 +71,15 @@ a:visited {
   filter: none;
 }
 
+/* A footnote number whose footnote is open under its paragraph
+   (src/utils/inline-footnotes.ts) turns bold, which shows the click worked
+   even when the opened footnote sits below the screen. It skips the
+   hover/visited dimming so it doesn't read as darker. */
+a[data-footnote-ref][aria-expanded="true"] {
+  font-weight: 700;
+  filter: none;
+}
+
 /* Off-site links, emitted by rehype-external-links
    (src/plugins/rehype-external-links.mjs). The tail span keeps the icon glued
    to the link's last character so it never wraps onto a line alone. */
