@@ -72,13 +72,12 @@ a:visited {
 }
 
 /* A footnote number whose footnote is open under its paragraph
-   (src/utils/inline-footnotes.ts). Shows the click worked even when the
-   opened footnote sits below the screen. */
+   (src/utils/inline-footnotes.ts) turns bold, which shows the click worked
+   even when the opened footnote sits below the screen. It skips the
+   hover/visited dimming so it doesn't read as darker. */
 a[data-footnote-ref][aria-expanded="true"] {
-  text-decoration: none;
-  background: oklch(93.6% 0.032 17.717); /*red-100*/
-  border-radius: 0.25em;
-  padding: 0 0.2em;
+  font-weight: 700;
+  filter: none;
 }
 
 /* Off-site links, emitted by rehype-external-links
