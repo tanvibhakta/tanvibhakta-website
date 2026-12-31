@@ -27,6 +27,7 @@ lastUpdatedOn: 2026-11-21
 14. ~~leather case for electronics (tech case) - like the daily objects cases but NOT daily objects. Don't like their quality. Something about 3cm bigger on both dimensions?~~ Changed what I carry out now
 15. a bluetooth mechanical keyboard - Keychron? Brown caps, maybe? NOT 70%, I want the arrow keys seperate. IS that a TKL? or an 80%? Something that feels like the macbook pro keyboard, actually? Should I just get an apple keyboard??? AAA
 16. Any of the [limited edition Satsuma](https://www.sat-suma.com/collections/limited-edition-soap-bars/limiteded) bar soaps. Soaps with novel scents in general delight me (yet another one of those things I love but won't spend money on). Maybe even with a very pretty (yet functional) soap dish to put it on? I used to have a stone/pumice one that fell and broke.
+17. Any dried flower bouquets? I love having flowers in the house, and my existing dried flowers re falling apart a little bit. Bonus if there's [a pop of color](https://farmerr.in/products/pinky-promise) that goes with something else in my home!
 
 ## Thailand
 
