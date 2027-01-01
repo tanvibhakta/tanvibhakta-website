@@ -8,10 +8,11 @@ Picked up and answered a large number of Steph Ango's [40 questions](https://ste
 
 ## 1. What did you do this year that you’d never done before?
 
-- I picked [a different name for myself](https://tanvibhakta.in/blog/whats-in-a-name/#p-7) - not a pseudonym, but an alternate name.
-- I [cut my own hair!](https://tanvibhakta.in/weeknotes/week-of-months-of-may-june-july-2026-2026/#li-29)
+- I spent the year focusing on what I consider "work" - which included paid work, creative work, and restorative activities, to the exclusion of everything else.
 - I ran the [fastest that I ever have](https://tanvibhakta.in/2026may16-01/)
-- I camped in front of an artist’s team to beg for a pick.
+- I [cut my own hair!](https://tanvibhakta.in/weeknotes/week-of-months-of-may-june-july-2026-2026/#li-29)
+- I picked [a different name for myself](https://tanvibhakta.in/blog/whats-in-a-name/#p-7) - not a pseudonym, but an alternate name.
+- I camped in front of an artist’s team to beg for a pick they had used.
 - I wore a sleeveless tank top in 10°C weather
 
 Still [haven’t touched snow](https://tanvibhakta.in/weeknotes/week-of-months-of-may-june-july-2026-2026/#li-3) tho.

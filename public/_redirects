@@ -29,6 +29,8 @@
 /notes/25  /2026oct03-02   301
 /notes/26  /2026oct05-01   301
 
+/blog/40-questions-2026/  /blog/2026-in-34-questions/  301
+
 # A draft preview lives at /drafts/<published path> until the entry is
 # published, then its page stops being built. Netlify skips an unforced rule
 # while a file exists at the path, so this only fires once the draft page is
