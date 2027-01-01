@@ -1,7 +1,13 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { parse } from "yaml";
-import { addTag, reviewId } from "../src/utils/tag-review";
-import { handleTagButton } from "../src/utils/review-bot";
+import {
+  addTag,
+  parseVotes,
+  reviewId,
+  reviewMessage,
+  type Review,
+} from "../src/utils/tag-review";
+import { handleTagButton, handleTagReply } from "../src/utils/review-bot";
 import submit from "../netlify/functions/tag-review.mts";
 
 const store = vi.hoisted(() => ({
@@ -39,12 +45,14 @@ beforeEach(() => {
   vi.stubEnv("TELEGRAM_BOT_TOKEN", "bot");
   vi.stubEnv("GITHUB_REPO", "me/site");
   vi.stubEnv("NOTES_BRANCH", "main");
-  store.get.mockImplementation(async () => structuredClone(saved));
+  store.get.mockImplementation(async (key) =>
+    key === "message-45" && saved ? { key: id } : structuredClone(saved),
+  );
   store.getWithMetadata.mockImplementation(async () =>
     saved ? { data: structuredClone(saved), etag: "e" } : null,
   );
   store.setJSON.mockImplementation(async (_key, review) => {
-    saved = structuredClone(review);
+    if (_key === id) saved = structuredClone(review);
     return { modified: true };
   });
   vi.stubGlobal(
@@ -134,7 +142,7 @@ it("rejects an untrusted worker, foreign sender, forwarded message and invented 
   expect(calls.slice(1).every((c) => c.method === "answerCallbackQuery")).toBe(
     true,
   );
-  expect(store.setJSON).toHaveBeenCalledTimes(1);
+  expect(store.setJSON).toHaveBeenCalledTimes(2);
 });
 it("preserves the body and existing frontmatter, and is idempotent", () => {
   for (const yaml of [
@@ -174,4 +182,85 @@ it("preserves every other field on the site's actual taggable Markdown files", a
       tags: [...(before.tags ?? []), "test-tag"],
     });
   }
+});
+
+const reply = (text: string) => ({
+  text,
+  from: { id: 12 },
+  message_id: 46,
+  date: 1,
+  chat: { id: 12, type: "private" },
+  reply_to_message: {
+    from: { id: 30, is_bot: true },
+    text: "Tag review\nArticle",
+    date: 1,
+    message_id: 45,
+  },
+});
+
+it("only applies complete, unambiguous replies to the matching private review", async () => {
+  await submit(request());
+  for (const text of ["+1 -1", "+1 -3", "???", "+1 maybe", ""]) {
+    expect(await handleTagReply(reply(text))).toBe(true);
+  }
+  expect(
+    await handleTagReply({ ...reply("+1"), reply_to_message: undefined }),
+  ).toBe(true);
+  expect(
+    await handleTagReply({
+      ...reply("A real note"),
+      reply_to_message: undefined,
+    }),
+  ).toBe(false);
+  expect(await handleTagReply({ ...reply("+1"), from: { id: 999 } })).toBe(
+    true,
+  );
+  expect(calls.some((c) => c.method === "PUT")).toBe(false);
+  expect(await handleTagReply(reply("+1 -2"))).toBe(true);
+  const edits = calls.filter((c) => c.method === "editMessageText");
+  expect(edits[0].data.text).toContain("✓ Added ai-usage");
+  expect(edits[0].data.text).toContain("✗ Skipped learning");
+  const writes = calls.filter((c) => c.method === "PUT");
+  expect(
+    Buffer.from(String(writes.at(-1)?.data.content), "base64").toString(),
+  ).toContain("[old, ai-usage]");
+});
+it("keeps stable numbers, handles bulk exceptions and leaves trial content untouched", async () => {
+  expect(Array.from(parseVotes("+all -2", 2)!.entries())).toEqual([
+    [1, "no"],
+    [0, "yes"],
+  ]);
+  await submit(request());
+  const r = saved as Review;
+  r.trial = true;
+  r.title = "a".repeat(2201) + " last sentence";
+  expect(reviewMessage(r).text).toContain("last sentence");
+  await handleTagReply(reply("−1"));
+  expect(calls.at(-1)?.data.text).toContain("2. New tag · learning");
+  await handleTagReply(reply("+all"));
+  expect(calls.at(-1)?.data.text).toContain("Trial complete");
+  expect(calls.some((c) => c.method === "PUT")).toBe(false);
+});
+
+it("routes a Beeper trial through the actual webhook without publishing a note", async () => {
+  const { default: webhook } =
+    await import("../netlify/functions/telegram-webhook.mts");
+  vi.stubEnv("TELEGRAM_WEBHOOK_SECRET", "test-secret");
+  await submit(request());
+  (saved as Review).trial = true;
+  const message = reply("+1 -2");
+  const req = new Request("https://example.org/api/telegram-webhook", {
+    method: "POST",
+    headers: { "x-telegram-bot-api-secret-token": "test-secret" },
+    body: JSON.stringify({ message }),
+  });
+  expect(await (await webhook(req)).json()).toEqual({
+    ok: true,
+    skipped: "tag review",
+  });
+  expect(calls.map((c) => c.method)).toEqual([
+    "sendMessage",
+    "editMessageText",
+  ]);
+  expect(calls[1].data.text).toContain("Trial complete");
 });

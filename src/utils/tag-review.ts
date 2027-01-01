@@ -14,13 +14,22 @@ export interface Review {
   title: string;
   choices: Choice[];
   messageId?: number;
+  trial?: boolean;
 }
 
 export const reviewId = (source: string) =>
   createHash("sha256").update(source).digest("hex").slice(0, 32);
 
 export function reviewMessage(review: Review) {
-  const lines = [review.title, "https://tanvibhakta.in" + review.href, ""];
+  const lines = [
+    review.trial
+      ? "Tag review · Trial only. Nothing will be published."
+      : "Tag review",
+    "",
+    review.title,
+    "https://tanvibhakta.in" + review.href,
+    "",
+  ];
   const keyboard = [];
   for (const [index, choice] of review.choices.entries()) {
     const { tag, kind, decision } = choice;
@@ -30,11 +39,10 @@ export function reviewMessage(review: Review) {
         : kind === "possible"
           ? "Possible match"
           : "Existing tag";
-    lines.push(
-      decision
-        ? (decision === "yes" ? "✓ Added " : "✗ Skipped ") + tag
-        : label + " · " + tag,
-    );
+    const yes = review.trial ? "✓ Yes" : "✓ Added";
+    const state =
+      decision === "yes" ? yes : decision === "no" ? "✗ Skipped" : label;
+    lines.push(`${index + 1}. ${state}${decision ? " " : " · "}${tag}`);
     if (!decision) {
       const prefix = "tag:" + reviewId(review.source) + ":" + index + ":";
       keyboard.push([
@@ -43,11 +51,48 @@ export function reviewMessage(review: Review) {
       ]);
     }
   }
+  if (keyboard.length) {
+    const [first, second] = review.choices.flatMap((choice, i) =>
+      choice.decision ? [] : [i + 1],
+    );
+    const example = second
+      ? `+${first} -${second} to accept ${first} and skip ${second}`
+      : `+${first} to accept or -${first} to skip`;
+    lines.push("", "Reply here with " + example + ".");
+    if (second) lines.push("+all accepts all remaining tags. -all skips them.");
+  } else if (review.trial)
+    lines.push("", "Trial complete. No changes saved to the site.");
   return {
     text: lines.join("\n"),
     link_preview_options: { is_disabled: true },
     reply_markup: { inline_keyboard: keyboard },
   };
+}
+
+// Parse the entire reply before applying anything. The numbers never
+// move, even after a button or a previous reply has resolved a choice.
+export function parseVotes(text: string, count: number) {
+  const votes = new Map<number, "yes" | "no">();
+  let rest: "yes" | "no" | undefined;
+  for (const token of text
+    .trim()
+    .toLowerCase()
+    .split(/[\s,]+/)) {
+    const match = /^([+−-])(all|[1-9]\d*)$/.exec(token);
+    if (!match) return null;
+    const answer = match[1] === "+" ? "yes" : "no";
+    if (match[2] === "all") {
+      if (rest) return null;
+      rest = answer;
+    } else {
+      const index = Number(match[2]) - 1;
+      if (index >= count || votes.has(index)) return null;
+      votes.set(index, answer);
+    }
+  }
+  if (rest)
+    for (let i = 0; i < count; i++) if (!votes.has(i)) votes.set(i, rest);
+  return votes;
 }
 
 // Telegram can send an older copy of the keyboard after a quick second tap.

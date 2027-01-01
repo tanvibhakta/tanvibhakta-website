@@ -1,4 +1,4 @@
-import { handleTagButton } from "../../src/utils/review-bot";
+import { handleTagButton, handleTagReply } from "../../src/utils/review-bot";
 import { formatMarkdown } from "../../src/utils/format-markdown";
 import { createGitHub } from "../../src/utils/github-commit";
 import { toSiteWebp } from "../../src/utils/image-profile";
@@ -73,6 +73,9 @@ export default async (req: Request): Promise<Response> => {
     return skip("sender not allowlisted");
   }
 
+  // Review commands, including malformed or detached replies, must never
+  // go through the default publish-every-text path.
+  if (await handleTagReply(message)) return skip("tag review");
   const image = messageImage(message);
   const parent = await resolveParent(message);
   const note = image

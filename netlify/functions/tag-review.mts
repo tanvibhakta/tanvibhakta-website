@@ -50,7 +50,7 @@ export default async (req: Request) => {
   const review: Review = {
     source,
     href: post.href,
-    title: (post.title || post.text).replace(/\s+/g, " ").slice(0, 160),
+    title: post.title || post.text,
     choices: [...new Set<string>(tags)]
       .filter((tag) => !post.tags!.includes(tag))
       .map((tag) => ({
@@ -69,5 +69,6 @@ export default async (req: Request) => {
   });
   review.messageId = sent.message_id;
   await store.setJSON(id, review);
+  await store.setJSON("message-" + review.messageId, { key: id });
   return Response.json({ ok: true });
 };

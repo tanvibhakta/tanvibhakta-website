@@ -36,3 +36,14 @@ For a local trial, download the production search index as `search.json`
 and run `node worker.mjs trial search.json posts/blog/example.md` with
 real source paths. This updates the vector cache without contacting
 Telegram or changing the queue.
+
+## Beeper
+
+Reply to the bot's review with `+1 -2` to accept the first tag and skip
+the second. Use `+all` or `-all` for all pending choices on that message.
+An explicit number overrides the group choice. Numbers stay fixed when a
+choice disappears from the keyboard. Replies to a review never publish a
+note. Detached votes need a new reply to the original review.
+
+The bot still accepts Telegram buttons. Both paths use the same decisions.
+Trial messages are marked and cannot write to GitHub.
