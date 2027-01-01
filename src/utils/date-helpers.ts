@@ -1,3 +1,18 @@
+/** A wishlist entry may record only the month a gift arrived. Keep that
+ * precision when rendering a date cell, even west of UTC. */
+export function formatTableDate(iso: string): string | undefined {
+  if (!/^\d{4}-\d{2}(-\d{2})?$/.test(iso)) return;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime()) || !date.toISOString().startsWith(iso))
+    return;
+  return date.toLocaleDateString("en-GB", {
+    day: iso.length === 10 ? "numeric" : undefined,
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
 export function formatLongDate(date: Date): string {
   return date.toLocaleDateString("en-US", {
     year: "numeric",

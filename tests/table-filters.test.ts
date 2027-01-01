@@ -1,6 +1,10 @@
 // @vitest-environment happy-dom
 import { expect, test } from "vitest";
-import { addTableFilters, filterPriority } from "../src/scripts/table-filters";
+import {
+  addTableFilters,
+  compareTableRows,
+  filterPriority,
+} from "../src/scripts/table-filters";
 
 function table(grouped = true) {
   document.body.innerHTML = `<div>
@@ -20,8 +24,10 @@ function table(grouped = true) {
   const rows = [...wrap.querySelectorAll("tr")];
   addTableFilters(wrap, ["Wish", "Status", "Type"], 1, grouped ? 2 : -1);
   const buttons = [...wrap.querySelectorAll("button")];
-  const change = (index: number, value: string) => {
-    const select = wrap.querySelectorAll("select")[index];
+  const change = (label: string, value: string) => {
+    const select = wrap.querySelector<HTMLSelectElement>(
+      `select[aria-label="Filter by ${label}"]`,
+    )!;
     select.value = value;
     select.dispatchEvent(new Event("change"));
   };
@@ -30,8 +36,8 @@ function table(grouped = true) {
       rows.filter((r) => !r.hidden).map((r) => r.cells[0].textContent),
     counts: () => buttons.map((b) => b.textContent),
     buttons,
-    place: (value: string) => change(0, value),
-    type: (value: string) => change(1, value),
+    place: (value: string) => change("Place", value),
+    type: (value: string) => change("Type", value),
   };
 }
 
@@ -100,6 +106,39 @@ test("priority sorting is stable for repeat wishes and confined to each table", 
   expect(second.querySelector("td")!.textContent).toBe("Soap");
 });
 
+test("date sorting keeps repeat wishes active and finished wishes at the bottom", () => {
+  document.body.innerHTML = `<table><tbody>
+    <tr><td>Fulfilled</td><td data-sort-value="2026-12">Dec 2026</td></tr>
+    <tr><td>Wanted</td><td data-sort-value="2025-07">Jul 2025</td></tr>
+    <tr><td>Retired</td><td data-sort-value="2026-12-31">31 Dec 2026</td></tr>
+    <tr><td>Wanted</td><td data-empty>—</td></tr>
+    <tr><td>Wanted, Fulfilled</td><td data-sort-value="2026-11">Nov 2026</td></tr>
+    <tr><td>Wanted</td><td data-sort-value="2026-01-05">5 Jan 2026</td></tr>
+  </tbody></table>`;
+  const rows = [...document.querySelectorAll("tr")];
+  const priority = filterPriority(0, "Wanted,Fulfilled,Retired");
+  const sorted = (dir: 1 | -1) =>
+    rows
+      .sort(compareTableRows(1, dir, 0, priority))
+      .map((row) => row.cells[1].textContent);
+  expect(sorted(-1)).toEqual([
+    "Nov 2026",
+    "5 Jan 2026",
+    "Jul 2025",
+    "—",
+    "Dec 2026",
+    "31 Dec 2026",
+  ]);
+  expect(sorted(1)).toEqual([
+    "Jul 2025",
+    "5 Jan 2026",
+    "Nov 2026",
+    "—",
+    "Dec 2026",
+    "31 Dec 2026",
+  ]);
+});
+
 test("an unheaded first table only appears under All places", () => {
   document.body.innerHTML = `<div data-group="Place">
     <table><tbody><tr><td>Wanted</td></tr></tbody></table>
@@ -108,7 +147,9 @@ test("an unheaded first table only appears under All places", () => {
   </div>`;
   const wrap = document.querySelector("div")!;
   addTableFilters(wrap, ["Status"], 0, -1);
-  const select = wrap.querySelector("select")!;
+  const select = wrap.querySelector<HTMLSelectElement>(
+    'select[aria-label="Filter by Place"]',
+  )!;
   expect(
     [...select.querySelectorAll("option")].map((o) => o.textContent),
   ).toEqual(["All places", "Japan"]);
@@ -117,4 +158,19 @@ test("an unheaded first table only appears under All places", () => {
   select.dispatchEvent(new Event("change"));
   expect(wrap.querySelector("section")!.hidden).toBe(true);
   expect(wrap.querySelector("button")!.textContent).toBe("All 1");
+});
+
+test("the compact status menu and desktop buttons share selection and counts", () => {
+  const { buttons, place, visible } = table();
+  const status = document.querySelector<HTMLSelectElement>(
+    'select[aria-label="Filter by Status"]',
+  )!;
+  buttons[1].click();
+  expect(status.value).toBe("wanted");
+  status.value = "fulfilled";
+  status.dispatchEvent(new Event("change"));
+  expect(buttons[2].getAttribute("aria-pressed")).toBe("true");
+  place("Hong Kong");
+  expect(visible()).toEqual(["Peanuts"]);
+  expect(status.options[2].textContent).toBe("Fulfilled (1)");
 });

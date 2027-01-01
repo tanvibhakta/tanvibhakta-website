@@ -178,6 +178,7 @@ const pages = defineCollection({
         order: z.array(z.string()).optional(),
         select: z.string().optional(),
         group: z.string().optional(),
+        newestFirst: z.string().optional(),
       })
       .optional(),
   }),
