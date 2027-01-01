@@ -8,6 +8,11 @@ Instructions for coding agents working in this repository.
   `.worktrees/<branch-name>` (`git worktree add .worktrees/<branch-name> -b <branch-name>`)
   before making changes; never commit directly from the main checkout.
 
+## Post styling
+
+- Keep styling out of Markdown. Use the shared layout and typography for
+  every post. Avoid CSS or layout rules that target a single post.
+
 ## Prefer existing plugins
 
 - Before writing a custom remark/rehype plugin, Astro integration, or
