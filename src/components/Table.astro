@@ -26,9 +26,11 @@ interface Props {
   select?: string;
   /** Label for filtering a set of matching tables by their h2 headings. */
   group?: string;
+  /** Date column to sort descending within each filter priority. */
+  newestFirst?: string;
 }
 
-const { filter, order, select, group } = Astro.props;
+const { filter, order, select, group, newestFirst } = Astro.props;
 ---
 
 <div
@@ -37,12 +39,36 @@ const { filter, order, select, group } = Astro.props;
   data-order={order?.join(",")}
   data-select={select}
   data-group={group}
+  data-newest-first={newestFirst}
 >
   <slot />
 </div>
 
 <script>
-  import { addTableFilters, filterPriority } from "../scripts/table-filters";
+  import {
+    addTableFilters,
+    filterPriority,
+    compareTableRows,
+  } from "../scripts/table-filters";
+  import { formatTableDate } from "../utils/date-helpers";
+
+  // Keep dates easy to enter in Markdown and sortable by the original ISO
+  // value, including when the displayed date uses a month name.
+  function formatDateCell(td: HTMLTableCellElement, label: string) {
+    if (td.childElementCount) return;
+    const iso = td.textContent.trim();
+    const formatted = formatTableDate(iso);
+    if (!formatted) return;
+    const time = document.createElement("time");
+    time.dateTime = iso;
+    time.textContent = formatted;
+    const prefix = document.createElement("span");
+    prefix.className = "@min-[34rem]:hidden";
+    prefix.textContent = label + " ";
+    td.classList.add("whitespace-nowrap");
+    td.dataset.sortValue = iso;
+    td.replaceChildren(prefix, time);
+  }
 
   function enhance(wrap: HTMLElement) {
     const tables = [...wrap.querySelectorAll("table")];
@@ -57,7 +83,9 @@ const { filter, order, select, group } = Astro.props;
     const col = column(wrap.dataset.filter);
     const selectCol = column(wrap.dataset.select);
     const priority = filterPriority(col, wrap.dataset.order);
-    for (const table of tables) enhanceTable(table, selectCol, col, priority);
+    const dateCol = column(wrap.dataset.newestFirst);
+    for (const table of tables)
+      enhanceTable(table, selectCol, col, priority, dateCol);
     if (col >= 0) addTableFilters(wrap, labels, col, selectCol);
   }
 
@@ -66,6 +94,7 @@ const { filter, order, select, group } = Astro.props;
     selectCol: number,
     filterCol: number,
     priority: ReturnType<typeof filterPriority>,
+    dateCol: number,
   ) {
     const headers = [
       ...table.querySelectorAll<HTMLTableCellElement>("thead th"),
@@ -74,6 +103,9 @@ const { filter, order, select, group } = Astro.props;
     const rows = [...tbody.rows];
     const hiddenCol = selectCol < 0 ? filterCol : -1;
     if (hiddenCol >= 0) headers[hiddenCol].dataset.filterCol = "";
+    if (selectCol >= 0) headers[selectCol].dataset.column = "select";
+    if (filterCol >= 0) headers[filterCol].dataset.column = "filter";
+    if (dateCol >= 0) headers[dateCol].dataset.column = "date";
 
     const visible = headers.map((_, i) => i).filter((i) => i !== hiddenCol);
     const slot = (i: number) =>
@@ -82,6 +114,7 @@ const { filter, order, select, group } = Astro.props;
 
     for (const row of rows) {
       [...row.cells].forEach((td, i) => {
+        formatDateCell(td, headers[i].textContent);
         // Keep dropdown labels together while the table is in columns.
         if (i === selectCol) {
           td.dataset.selectCol = "";
@@ -94,10 +127,18 @@ const { filter, order, select, group } = Astro.props;
       });
     }
 
-    if (priority) {
-      tbody.append(...rows.sort(priority));
-      headers[filterCol].setAttribute("aria-sort", "ascending");
+    function sort(col: number, dir: 1 | -1) {
+      headers.forEach((h) => h.removeAttribute("aria-sort"));
+      headers[col].setAttribute(
+        "aria-sort",
+        dir === 1 ? "ascending" : "descending",
+      );
+      const compare = compareTableRows(col, dir, filterCol, priority);
+      tbody.append(...[...tbody.rows].sort(compare));
     }
+
+    if (dateCol >= 0) sort(dateCol, -1);
+    else if (priority) sort(filterCol, 1);
 
     // Sorting: header text becomes a button; aria-sort carries the state.
     headers.forEach((th, col) => {
@@ -107,27 +148,7 @@ const { filter, order, select, group } = Astro.props;
       button.innerHTML = `${th.innerHTML}<span class="sort-icon" aria-hidden="true"></span>`;
       th.replaceChildren(button);
       button.addEventListener("click", () => {
-        const dir = th.getAttribute("aria-sort") === "ascending" ? -1 : 1;
-        headers.forEach((h) => h.removeAttribute("aria-sort"));
-        th.setAttribute("aria-sort", dir === 1 ? "ascending" : "descending");
-        const sorted = [...tbody.rows].sort((a, b) => {
-          // Other columns sort within each priority. Only an explicit
-          // reverse sort on the filter itself reverses that priority.
-          if (priority) {
-            const byPriority = priority(a, b);
-            if (col === filterCol) return dir * byPriority;
-            if (byPriority) return byPriority;
-          }
-          return (
-            dir *
-            (a.cells[col]?.textContent ?? "").localeCompare(
-              b.cells[col]?.textContent ?? "",
-              undefined,
-              { numeric: true, sensitivity: "base" },
-            )
-          );
-        });
-        tbody.append(...sorted);
+        sort(col, th.getAttribute("aria-sort") === "ascending" ? -1 : 1);
       });
     });
   }
@@ -163,6 +184,7 @@ const { filter, order, select, group } = Astro.props;
     display: inline-flex;
     align-items: baseline;
     gap: 0.3em;
+    white-space: nowrap;
   }
 
   .data-table :global(.sort-button:focus-visible) {
@@ -182,6 +204,23 @@ const { filter, order, select, group } = Astro.props;
   .data-table :global([aria-sort="descending"] .sort-icon)::after {
     content: "↓";
     opacity: 1;
+  }
+
+  /* Grouped tables share a header layout even when a filter leaves just
+     one row. Give the remaining space to the free-text columns. */
+  @container (width > 34rem) {
+    .data-table[data-group][data-enhanced] :global(table) {
+      table-layout: fixed;
+    }
+    .data-table[data-group] :global(th[data-column="select"]) {
+      width: 10em;
+    }
+    .data-table[data-group] :global(th[data-column="filter"]) {
+      width: 6em;
+    }
+    .data-table[data-group] :global(th[data-column="date"]) {
+      width: 8.5em;
+    }
   }
 
   /* Narrow container (phones, and tablets' half-width column): the first

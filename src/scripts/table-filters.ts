@@ -1,8 +1,3 @@
-const CHIP =
-  "rounded-full border px-3 py-0.5 text-sm [font-variant:small-caps] tracking-wide transition-colors cursor-pointer";
-const CHIP_OFF = "border-stone-300 text-stone-600 hover:border-stone-500";
-const CHIP_ON = "border-stone-800 bg-stone-800 text-stone-50";
-
 const valuesOf = (text: string) =>
   text
     .replace(/\([^)]*\)/g, "")
@@ -21,6 +16,38 @@ export function filterPriority(col: number, order?: string) {
     return index < 0 ? values.length : index;
   }
   return (a: HTMLTableRowElement, b: HTMLTableRowElement) => rank(a) - rank(b);
+}
+
+const sortValue = (cell: HTMLTableCellElement) =>
+  cell.dataset.sortValue ?? cell.textContent;
+
+export function compareTableRows(
+  col: number,
+  dir: 1 | -1,
+  filterCol: number,
+  priority: ReturnType<typeof filterPriority>,
+) {
+  return (a: HTMLTableRowElement, b: HTMLTableRowElement) => {
+    // Keep each priority together unless the filter itself is reversed.
+    if (priority) {
+      const byPriority = priority(a, b);
+      if (col === filterCol) return dir * byPriority;
+      if (byPriority) return byPriority;
+    }
+    // Missing dates stay below known dates in either direction.
+    const empty =
+      Number(a.cells[col].hasAttribute("data-empty")) -
+      Number(b.cells[col].hasAttribute("data-empty"));
+    if (empty) return empty;
+    return (
+      dir *
+      sortValue(a.cells[col]).localeCompare(
+        sortValue(b.cells[col]),
+        undefined,
+        { numeric: true, sensitivity: "base" },
+      )
+    );
+  };
 }
 
 // Keep each heading and its prose (e.g. a shopping tip after the table)
@@ -66,10 +93,11 @@ export function addTableFilters(
   });
 
   const controls = document.createElement("div");
-  controls.className = "mb-3 flex flex-col gap-2";
+  controls.className =
+    "mb-3 flex items-center gap-x-3 text-sm text-stone-600 @lg:gap-x-5";
 
   const bar = document.createElement("div");
-  bar.className = "flex flex-wrap gap-2 @max-sm:grid @max-sm:grid-cols-2";
+  bar.className = "flex flex-wrap items-center gap-x-3 gap-y-1 @lg:gap-x-4";
   bar.setAttribute("role", "group");
   bar.setAttribute("aria-label", `Filter by ${labels[col]}`);
   controls.append(bar);
@@ -92,22 +120,50 @@ export function addTableFilters(
     const title = value
       ? value.charAt(0).toUpperCase() + value.slice(1)
       : "All";
+    chip.className =
+      "group cursor-pointer whitespace-nowrap py-1.5 hover:text-stone-900 aria-pressed:text-stone-900 focus-visible:outline-primary";
+    const label = document.createElement("span");
+    label.className = "underline-offset-4 group-aria-pressed:underline";
+    label.textContent = title;
+    const count = document.createElement("span");
+    count.className = "text-xs text-stone-500 tabular-nums";
+    chip.append(label, " ", count);
     chip.addEventListener("click", () => {
       current = value;
       update();
     });
     bar.append(chip);
-    return { chip, value, title };
+    return { chip, value, title, count };
   });
 
-  const dropdowns = document.createElement("div");
-  dropdowns.className = "flex flex-col gap-2 @md:flex-row @md:flex-wrap";
-
-  function dropdown(label: string, values: string[]) {
+  function makeSelect(label: string) {
     const select = document.createElement("select");
     select.className =
-      "rounded-full border-stone-300 bg-transparent py-0.5 pl-3 text-sm text-stone-700 cursor-pointer focus:border-stone-600 focus:ring-stone-600";
+      "field-sizing-content min-w-0 max-w-full truncate cursor-pointer border-0 bg-transparent bg-right py-1.5 pr-5 pl-0 text-sm text-stone-700 focus:ring-stone-600";
     select.setAttribute("aria-label", `Filter by ${label}`);
+    controls.append(select);
+    return select;
+  }
+
+  // In narrow tables the same choices fit in one native control. Both
+  // presentations share the current value across resizes.
+  const compact = groupLabel || selectCol >= 0 ? makeSelect(labels[col]) : null;
+  if (compact) {
+    bar.classList.add("@max-[34rem]:hidden");
+    compact.classList.add("@min-[34rem]:hidden");
+    for (const { value } of chips) {
+      const option = document.createElement("option");
+      option.value = value;
+      compact.append(option);
+    }
+    compact.addEventListener("change", () => {
+      current = compact.value;
+      update();
+    });
+  }
+
+  function dropdown(label: string, values: string[]) {
+    const select = makeSelect(label);
     const options = new Set(values.filter(Boolean));
     const sorted = [...options].sort((a, b) => a.localeCompare(b));
     for (const value of ["", ...sorted]) {
@@ -117,7 +173,6 @@ export function addTableFilters(
       select.append(option);
     }
     select.addEventListener("change", update);
-    dropdowns.append(select);
     return select;
   }
 
@@ -134,8 +189,6 @@ export function addTableFilters(
           entries.flatMap((entry) => entry.types),
         )
       : null;
-
-  if (dropdowns.childElementCount) controls.append(dropdowns);
 
   const message = document.createElement("div");
   message.setAttribute("role", "status");
@@ -158,11 +211,14 @@ export function addTableFilters(
         group.hidden = !group.querySelector("tbody tr:not([hidden])");
     }
     const counts = countsFor(matches);
-    for (const { chip, value, title } of chips) {
-      chip.textContent = `${title} ${counts.get(value) ?? 0}`;
-      chip.className = `${CHIP} ${current === value ? CHIP_ON : CHIP_OFF}`;
+    for (const [i, { chip, value, title, count }] of chips.entries()) {
+      count.textContent = String(counts.get(value) ?? 0);
+      if (compact)
+        compact.options[i].textContent =
+          `${value ? title : labels[col]} (${count.textContent})`;
       chip.setAttribute("aria-pressed", String(current === value));
     }
+    if (compact) compact.value = current;
     const count = counts.get(current) ?? 0;
     message.className = count ? "sr-only" : "mb-4 text-sm text-stone-600";
     message.textContent = count
