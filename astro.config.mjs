@@ -3,6 +3,7 @@ import { defineConfig } from "astro/config";
 
 import tailwindcss from "@tailwindcss/vite";
 
+import { unified } from "@astrojs/markdown-remark";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import icon from "astro-icon";
@@ -30,45 +31,43 @@ export default defineConfig({
   },
 
   vite: {
-    // Cast needed: @tailwindcss/vite types against vite 7 while astro bundles
-    // vite 6, so the two Plugin types are structurally close but not identical.
-    plugins: [
-      /** @type {import("astro").ViteUserConfig["plugins"]} */ (
-        /** @type {unknown} */ (tailwindcss())
-      ),
-    ],
+    plugins: [tailwindcss()],
   },
 
   markdown: {
-    remarkPlugins: [remarkBreaks],
-    rehypePlugins: [
-      // Must come first: galleries absorb image-only paragraphs before
-      // rehypeAnchors targets every <p> (see plugin header comment).
-      rehypeGallery,
-      rehypeSlug,
-      [
-        rehypeAutolinkHeadings,
-        {
-          behavior: "append",
-          properties: {
-            className: ["anchor-link"],
-            ariaLabel: "Link to this section",
+    // Astro's default processor can't run remark/rehype plugins, and the
+    // site's own (src/plugins) are all rehype.
+    processor: unified({
+      remarkPlugins: [remarkBreaks],
+      rehypePlugins: [
+        // Must come first: galleries absorb image-only paragraphs before
+        // rehypeAnchors targets every <p> (see plugin header comment).
+        rehypeGallery,
+        rehypeSlug,
+        [
+          rehypeAutolinkHeadings,
+          {
+            behavior: "append",
+            properties: {
+              className: ["anchor-link"],
+              ariaLabel: "Link to this section",
+            },
+            content: { type: "text", value: " #" },
+            test: (/** @type {{ tagName?: string }} */ node) =>
+              node.tagName !== "h1",
           },
-          content: { type: "text", value: " #" },
-          test: (/** @type {{ tagName?: string }} */ node) =>
-            node.tagName !== "h1",
-        },
+        ],
+        [
+          rehypeAnchors,
+          {
+            skip: (/** @type {{ path?: string } | undefined} */ file) =>
+              /[\\/]posts[\\/](poetry|notes)[\\/]/.test(file?.path ?? ""),
+          },
+        ],
+        // Off-site links open in a new tab and carry an icon saying so.
+        [rehypeExternalLinks, { site }],
       ],
-      [
-        rehypeAnchors,
-        {
-          skip: (/** @type {{ path?: string } | undefined} */ file) =>
-            /[\\/]posts[\\/](poetry|notes)[\\/]/.test(file?.path ?? ""),
-        },
-      ],
-      // Off-site links open in a new tab and carry an icon saying so.
-      [rehypeExternalLinks, { site }],
-    ],
+    }),
   },
 
   redirects: {

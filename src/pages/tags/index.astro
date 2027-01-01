@@ -22,7 +22,7 @@ const frontmatter = STANDALONE_PAGES.tags;
       {
         tags.map((tag) => (
           <li>
-            <a href={`/tags/${tag}`}>{tag}</a>
+            <a href={`/tags/${tag}`}>{tag}</a>{" "}
             <span class="count">{tagCounts[tag]} posts</span>
           </li>
         ))

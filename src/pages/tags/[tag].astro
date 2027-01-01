@@ -43,7 +43,7 @@ const frontmatter = { title: tag };
               // to fake, so they link by their timestamp (a semantic <time>).
               return title ? (
                 <li>
-                  <a href={post.href} set:html={titleHtml(title)} />
+                  <a href={post.href} set:html={titleHtml(title)} />{" "}
                   <span class="date">
                     {formatLongDate(post.data.publishedOn)}
                   </span>
@@ -52,7 +52,7 @@ const frontmatter = { title: tag };
                 <li>
                   <time datetime={post.data.publishedOn.toISOString()}>
                     {formatNoteTimestamp(post.data.publishedOn)}
-                  </time>
+                  </time>{" "}
                   <a href={post.href} class="date">
                     permalink
                   </a>
