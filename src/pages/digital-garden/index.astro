@@ -45,25 +45,23 @@ const postsWithDescriptions = await Promise.all(
 <ProseLayout frontmatter={SECTIONS.digitalGarden}>
   <h1>Digital Garden</h1>
 
-  {
-    postsWithDescriptions.length > 0 && (
-      <section>
-        <ul>
-          {postsWithDescriptions.map((post) => {
-            return (
-              <li>
-                <a
-                  href={`/digital-garden/${post.id}`}
-                  set:html={titleHtml(post.data.title)}
-                />
-                {post.description && <p>{post.description}</p>}
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-    )
-  }
+  {postsWithDescriptions.length > 0 && (
+    <section>
+      <ul>
+        {postsWithDescriptions.map((post) => {
+          return (
+            <li>
+              <a
+                href={`/digital-garden/${post.id}`}
+                set:html={titleHtml(post.data.title)}
+              />
+              {post.description && <p>{post.description}</p>}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  )}
 </ProseLayout>
 
 <style>

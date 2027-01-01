@@ -52,40 +52,34 @@ const sorts = [
       hidden
       class="mt-3 flex flex-wrap items-center justify-between gap-x-8 gap-y-1 px-5 text-sm text-stone-500"
     >
-      <fieldset
-        class="flex flex-wrap gap-x-4 gap-y-1 [font-variant:small-caps] tracking-wide"
-      >
+      <fieldset class="flex flex-wrap gap-x-4 gap-y-1 [font-variant:small-caps] tracking-wide">
         <legend class="sr-only">Show results from</legend>
-        {
-          [{ value: "", label: "All" }, ...filters].map(({ value, label }) => (
-            <label>
-              <input
-                type="radio"
-                name="in"
-                value={value}
-                checked={value === ""}
-                class="peer sr-only"
-              />
-              <span class="cursor-pointer underline-offset-4 hover:text-stone-800 peer-checked:text-stone-800 peer-checked:underline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary">
-                {label}
-                <span data-count />
-              </span>
-            </label>
-          ))
-        }
+        {[{ value: "", label: "All" }, ...filters].map(({ value, label }) => (
+          <label>
+            <input
+              type="radio"
+              name="in"
+              value={value}
+              checked={value === ""}
+              class="peer sr-only"
+            />
+            <span class="cursor-pointer underline-offset-4 hover:text-stone-800 peer-checked:text-stone-800 peer-checked:underline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary">
+              {label}
+              <span data-count />
+            </span>
+          </label>
+        ))}
       </fieldset>
       <button
         type="button"
         data-search-sort
         class="cursor-pointer rounded hover:text-stone-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
-        {
-          sorts.map(({ value, label, icon }) => (
-            <span data-order={value} data-label={label} hidden={value !== ""}>
-              <Icon name={icon} size={16} />
-            </span>
-          ))
-        }
+        {sorts.map(({ value, label, icon }) => (
+          <span data-order={value} data-label={label} hidden={value !== ""}>
+            <Icon name={icon} size={16} />
+          </span>
+        ))}
       </button>
     </div>
   </form>
@@ -93,8 +87,7 @@ const sorts = [
   <ul
     id="search-page-results"
     class="not-prose list-none mt-6 -mx-4 p-0 divide-y divide-stone-200"
-  >
-  </ul>
+  ></ul>
   <noscript>
     <p>
       Search runs in your browser and needs JavaScript. The{" "}

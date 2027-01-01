@@ -33,26 +33,24 @@ const label = (index: number, size: number) => `${index + 1} of ${size}`;
 
 <NotesLayout title="Notes">
   {feed.length === 0 && <p>No notes yet.</p>}
-  {
-    feed.map(({ note, slug, position, Content }) => (
-      <div
-        data-href={`/${slug}`}
-        class="relative flow-root cursor-pointer py-4 first:pt-0 [&>article]:my-0 [&>article>:first-child]:mt-0"
+  {feed.map(({ note, slug, position, Content }) => (
+    <div
+      data-href={`/${slug}`}
+      class="relative flow-root cursor-pointer py-4 first:pt-0 [&>article]:my-0 [&>article>:first-child]:mt-0"
+    >
+      {position && <NoteSpine {...links.get(note.id)!} />}
+      <Note
+        publishedOn={note.data.publishedOn}
+        href={`/${slug}`}
+        tags={note.data.tags}
       >
-        {position && <NoteSpine {...links.get(note.id)!} />}
-        <Note
-          publishedOn={note.data.publishedOn}
-          href={`/${slug}`}
-          tags={note.data.tags}
-        >
-          <Content />
-          {position && (
-            <span slot="meta">{label(position.index, position.size)}</span>
-          )}
-        </Note>
-      </div>
-    ))
-  }
+        <Content />
+        {position && (
+          <span slot="meta">{label(position.index, position.size)}</span>
+        )}
+      </Note>
+    </div>
+  ))}
 </NotesLayout>
 
 <script>

@@ -33,85 +33,81 @@ const frontmatter = SECTIONS.poetry;
 
 <ProseLayout frontmatter={frontmatter}>
   <h2>Global Poetry Writing Month 2026</h2>
-  {
-    poetry2026.map(({ poem, Content }) => (
-      <article class="my-10">
-        <header class="not-prose mb-4">
-          <h3 class="font-literata text-xl font-bold">
-            <a
-              href={`/poetry/${poem.id}`}
-              set:html={titleHtml(poem.data.title)}
-            />
-          </h3>
-          <p class="mt-1 text-sm tracking-wide opacity-75 [font-variant:small-caps]">
-            <time datetime={poem.data.publishedOn.toISOString()}>
-              {dateFormatter.format(poem.data.publishedOn)}
-            </time>
-          </p>
-        </header>
-        <Content />
-        {poem.data.audio && (
-          <AudioPlayer
-            src={poem.data.audio}
-            title={poem.data.audioTitle ?? "Listen to this poem"}
+  {poetry2026.map(({ poem, Content }) => (
+    <article class="my-10">
+      <header class="not-prose mb-4">
+        <h3 class="font-literata text-xl font-bold">
+          <a
+            href={`/poetry/${poem.id}`}
+            set:html={titleHtml(poem.data.title)}
           />
-        )}
-        {poem.data.tags && poem.data.tags.length > 0 && (
-          <div class="mt-4 flex flex-wrap gap-2">
-            {poem.data.tags.map((tag) => (
-              <a
-                href={`/tags/${tag}`}
-                class="text-xs text-inherit no-underline opacity-60 [font-variant:small-caps] hover:underline hover:opacity-100"
-              >
-                {tag}
-              </a>
-            ))}
-          </div>
-        )}
-      </article>
-    ))
-  }
+        </h3>
+        <p class="mt-1 text-sm tracking-wide opacity-75 [font-variant:small-caps]">
+          <time datetime={poem.data.publishedOn.toISOString()}>
+            {dateFormatter.format(poem.data.publishedOn)}
+          </time>
+        </p>
+      </header>
+      <Content />
+      {poem.data.audio && (
+        <AudioPlayer
+          src={poem.data.audio}
+          title={poem.data.audioTitle ?? "Listen to this poem"}
+        />
+      )}
+      {poem.data.tags && poem.data.tags.length > 0 && (
+        <div class="mt-4 flex flex-wrap gap-2">
+          {poem.data.tags.map((tag) => (
+            <a
+              href={`/tags/${tag}`}
+              class="text-xs text-inherit no-underline opacity-60 [font-variant:small-caps] hover:underline hover:opacity-100"
+            >
+              {tag}
+            </a>
+          ))}
+        </div>
+      )}
+    </article>
+  ))}
 
   <h2>Global Poetry Writing Month 2025</h2>
   <p>
     <a href="/blog/global-poetry-writing-month-2025">Introductory post</a>
   </p>
-  {
-    poetry2025.map(({ poem, Content }) => (
-      <article class="my-10">
-        <header class="not-prose mb-4">
-          <h3 class="font-literata text-xl font-bold">
-            <a
-              href={`/poetry/${poem.id}`}
-              set:html={titleHtml(poem.data.title)}
-            />
-          </h3>
-          <p class="mt-1 text-sm tracking-wide opacity-75 [font-variant:small-caps]">
-            <time datetime={poem.data.publishedOn.toISOString()}>
-              {dateFormatter.format(poem.data.publishedOn)}
-            </time>
-          </p>
-        </header>
-        <Content />
-        {poem.data.audio && (
-          <AudioPlayer
-            src={poem.data.audio}
-            title={poem.data.audioTitle ?? "Listen to this poem"}
+  {poetry2025.map(({ poem, Content }) => (
+    <article class="my-10">
+      <header class="not-prose mb-4">
+        <h3 class="font-literata text-xl font-bold">
+          <a
+            href={`/poetry/${poem.id}`}
+            set:html={titleHtml(poem.data.title)}
           />
-        )}
-        {poem.data.tags && poem.data.tags.length > 0 && (
-          <div class="mt-4 flex flex-wrap gap-2">
-            {poem.data.tags.map((tag) => (
-              <a
-                href={`/tags/${tag}`}
-                class="text-xs text-inherit no-underline opacity-60 [font-variant:small-caps] hover:underline hover:opacity-100"
-              >
-                {tag}
-              </a>
-            ))}
-          </div>
-        )}
-      </article>
-    ))
-  }
+        </h3>
+        <p class="mt-1 text-sm tracking-wide opacity-75 [font-variant:small-caps]">
+          <time datetime={poem.data.publishedOn.toISOString()}>
+            {dateFormatter.format(poem.data.publishedOn)}
+          </time>
+        </p>
+      </header>
+      <Content />
+      {poem.data.audio && (
+        <AudioPlayer
+          src={poem.data.audio}
+          title={poem.data.audioTitle ?? "Listen to this poem"}
+        />
+      )}
+      {poem.data.tags && poem.data.tags.length > 0 && (
+        <div class="mt-4 flex flex-wrap gap-2">
+          {poem.data.tags.map((tag) => (
+            <a
+              href={`/tags/${tag}`}
+              class="text-xs text-inherit no-underline opacity-60 [font-variant:small-caps] hover:underline hover:opacity-100"
+            >
+              {tag}
+            </a>
+          ))}
+        </div>
+      )}
+    </article>
+  ))}
 </ProseLayout>

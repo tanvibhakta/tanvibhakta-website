@@ -49,31 +49,27 @@ const frontmatter = {
   <section>
     <h2>Sections</h2>
     <ul>
-      {
-        sections.map((section) => (
-          <li>
-            <a href={section.href}>{section.href}</a>
-            <span class="blurb">
-              {section.description}
-              <span class="count"> · {section.count}</span>
-            </span>
-          </li>
-        ))
-      }
+      {sections.map((section) => (
+        <li>
+          <a href={section.href}>{section.href}</a>
+          <span class="blurb">
+            {section.description}
+            <span class="count"> · {section.count}</span>
+          </span>
+        </li>
+      ))}
     </ul>
   </section>
 
   <section>
     <h2>Pages</h2>
     <ul>
-      {
-        pages.map((page) => (
-          <li>
-            <a href={page.href}>{page.href}</a>
-            <span class="blurb">{page.description}</span>
-          </li>
-        ))
-      }
+      {pages.map((page) => (
+        <li>
+          <a href={page.href}>{page.href}</a>
+          <span class="blurb">{page.description}</span>
+        </li>
+      ))}
     </ul>
   </section>
 </ProseLayout>

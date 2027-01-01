@@ -57,7 +57,7 @@
     "lint-staged": "^17.7.1",
     "playwright": "^1.66.1",
     "prettier": "3.10.3",
-    "prettier-plugin-astro": "0.14.1",
+    "prettier-plugin-astro": "1.1.2",
     "remark-breaks": "^4.0.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.79.0",

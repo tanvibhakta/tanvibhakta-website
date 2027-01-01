@@ -40,30 +40,27 @@ const lists = [
   <h2>RSS</h2>
   <p>
     RSS lets you keep up with the updates on this blog without giving out your
-    email. If you're unfamiliar with using them, <a
-      href="https://aboutfeeds.com">here's how to get started.</a
-    >
+    email. If you're unfamiliar with using them,{" "}
+    <a href="https://aboutfeeds.com">here's how to get started.</a>
   </p>
 
   <ul class="list-none pl-0">
-    {
-      feeds.map((feed) => (
-        <li class="flex items-center gap-2 flex-wrap">
-          <span class="min-w-40">{feed.name}</span>
-          <a href={feed.url} class="text-sm break-all">
-            {feed.url}
-          </a>
-          <button
-            class="copy-btn cursor-pointer border-none bg-transparent p-1 text-stone-500 hover:text-stone-800 transition-colors"
-            data-url={feed.url}
-            aria-label={`Copy ${feed.name} feed URL`}
-          >
-            <Icon name="lucide:copy" size={16} />
-          </button>
-          <FeedbackMessage>Copied!</FeedbackMessage>
-        </li>
-      ))
-    }
+    {feeds.map((feed) => (
+      <li class="flex items-center gap-2 flex-wrap">
+        <span class="min-w-40">{feed.name}</span>
+        <a href={feed.url} class="text-sm break-all">
+          {feed.url}
+        </a>
+        <button
+          class="copy-btn cursor-pointer border-none bg-transparent p-1 text-stone-500 hover:text-stone-800 transition-colors"
+          data-url={feed.url}
+          aria-label={`Copy ${feed.name} feed URL`}
+        >
+          <Icon name="lucide:copy" size={16} />
+        </button>
+        <FeedbackMessage>Copied!</FeedbackMessage>
+      </li>
+    ))}
   </ul>
 
   <h2>Email</h2>
@@ -95,20 +92,18 @@ const lists = [
       />
     </p>
 
-    {
-      lists.map((list, i) => (
-        <p class={i === lists.length - 1 ? "mb-4" : "mb-2"}>
-          <input
-            id={list.id}
-            type="checkbox"
-            name="l"
-            class="rounded border-stone-300 text-stone-800 focus:ring-stone-500"
-            value={list.value}
-          />{" "}
-          <label for={list.id}>{list.label}</label>
-        </p>
-      ))
-    }
+    {lists.map((list, i) => (
+      <p class={i === lists.length - 1 ? "mb-4" : "mb-2"}>
+        <input
+          id={list.id}
+          type="checkbox"
+          name="l"
+          class="rounded border-stone-300 text-stone-800 focus:ring-stone-500"
+          value={list.value}
+        />{" "}
+        <label for={list.id}>{list.label}</label>
+      </p>
+    ))}
 
     <input
       type="submit"
@@ -119,9 +114,9 @@ const lists = [
   </form>
 
   <p>
-    As usual, you can email me at <a href="mailto:me@tanvibhakta.in"
-      >me@tanvibhakta.in</a
-    > to talk about anything.
+    As usual, you can email me at{" "}
+    <a href="mailto:me@tanvibhakta.in">me@tanvibhakta.in</a> to talk about
+    anything.
   </p>
 </ProseLayout>
 

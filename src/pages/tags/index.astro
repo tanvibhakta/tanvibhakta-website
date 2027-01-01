@@ -19,14 +19,12 @@ const frontmatter = STANDALONE_PAGES.tags;
 <ProseLayout frontmatter={frontmatter}>
   <ul>
     <p>
-      {
-        tags.map((tag) => (
-          <li>
-            <a href={`/tags/${tag}`}>{tag}</a>{" "}
-            <span class="count">{tagCounts[tag]} posts</span>
-          </li>
-        ))
-      }
+      {tags.map((tag) => (
+        <li>
+          <a href={`/tags/${tag}`}>{tag}</a>{" "}
+          <span class="count">{tagCounts[tag]} posts</span>
+        </li>
+      ))}
     </p>
   </ul>
 </ProseLayout>

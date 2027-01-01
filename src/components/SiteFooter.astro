@@ -23,18 +23,16 @@ const links = [
 ];
 ---
 
-<footer
-  class="not-prose mt-auto flex flex-wrap justify-center gap-2 px-4 pt-12 pb-6 text-sm md:text-base font-semibold md:tracking-wide opacity-60 [font-variant:small-caps]"
->
-  <span>© <span class="text-[0.82em]">2016–{year}</span></span>
-  {
-    links.map((link) => (
-      <>
-        <span aria-hidden="true">·</span>
-        <a href={link.href} class={LINK_CLASS}>
-          {link.label}
-        </a>
-      </>
-    ))
-  }
+<footer class="not-prose mt-auto flex flex-wrap justify-center gap-2 px-4 pt-12 pb-6 text-sm md:text-base font-semibold md:tracking-wide opacity-60 [font-variant:small-caps]">
+  <span>
+    © <span class="text-[0.82em]">2016–{year}</span>
+  </span>
+  {links.map((link) => (
+    <>
+      <span aria-hidden="true">·</span>
+      <a href={link.href} class={LINK_CLASS}>
+        {link.label}
+      </a>
+    </>
+  ))}
 </footer>

@@ -12,25 +12,23 @@ const frontmatter = SECTIONS.blog;
 <ProseLayout frontmatter={frontmatter}>
   <ul>
     <p>
-      {
-        sortedBlogPosts.map((blogPost) => {
-          return (
-            <li>
-              <a
-                href={`/blog/${blogPost.id}`}
-                set:html={titleHtml(blogPost.data.title)}
-              />{" "}
-              <span class="date">
-                {blogPost.data.publishedOn.toLocaleDateString("en-US", {
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                })}
-              </span>
-            </li>
-          );
-        })
-      }
+      {sortedBlogPosts.map((blogPost) => {
+        return (
+          <li>
+            <a
+              href={`/blog/${blogPost.id}`}
+              set:html={titleHtml(blogPost.data.title)}
+            />{" "}
+            <span class="date">
+              {blogPost.data.publishedOn.toLocaleDateString("en-US", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}
+            </span>
+          </li>
+        );
+      })}
     </p>
   </ul>
 </ProseLayout>

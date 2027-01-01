@@ -74,36 +74,34 @@ if (plainTitle) {
       frontmatter?.table && "lg:w-3/5 lg:max-w-3xl",
     ]}
   >
-    {
-      frontmatter?.title && (
-        <header class="title-block">
-          <h1 set:html={titleHtml(frontmatter.title)} />
-          {(publishedOnFormatted || showLastUpdated || readingTimeMinutes) && (
-            <p class="post-meta">
-              {publishedOnFormatted && (
-                <span>
-                  {/* Label the first date only when a second one follows. */}
-                  {showLastUpdated && "Published "}
-                  <time datetime={publishedOnIso}>{publishedOnFormatted}</time>
-                </span>
-              )}
-              {publishedOnFormatted && readingTimeMinutes && (
-                <span aria-hidden="true"> · </span>
-              )}
-              {readingTimeMinutes && <span>{readingTimeMinutes} min read</span>}
-              {showLastUpdated && (
-                <span class="block">
-                  Updated{" "}
-                  <time datetime={lastUpdatedOnIso}>
-                    {lastUpdatedOnFormatted}
-                  </time>
-                </span>
-              )}
-            </p>
-          )}
-        </header>
-      )
-    }
+    {frontmatter?.title && (
+      <header class="title-block">
+        <h1 set:html={titleHtml(frontmatter.title)} />
+        {(publishedOnFormatted || showLastUpdated || readingTimeMinutes) && (
+          <p class="post-meta">
+            {publishedOnFormatted && (
+              <span>
+                {/* Label the first date only when a second one follows. */}
+                {showLastUpdated && "Published "}
+                <time datetime={publishedOnIso}>{publishedOnFormatted}</time>
+              </span>
+            )}
+            {publishedOnFormatted && readingTimeMinutes && (
+              <span aria-hidden="true"> · </span>
+            )}
+            {readingTimeMinutes && <span>{readingTimeMinutes} min read</span>}
+            {showLastUpdated && (
+              <span class="block">
+                Updated{" "}
+                <time datetime={lastUpdatedOnIso}>
+                  {lastUpdatedOnFormatted}
+                </time>
+              </span>
+            )}
+          </p>
+        )}
+      </header>
+    )}
     <slot />
     {
       // A <footer> nested in the <article> is scoped to the post itself,
