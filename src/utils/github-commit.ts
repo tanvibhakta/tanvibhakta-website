@@ -65,6 +65,36 @@ export function createGitHub({
     return Buffer.from(content, "base64").toString("utf8");
   }
 
+  // Unlike createFile, this deliberately updates an existing file. The
+  // blob SHA makes a concurrent edit fail instead of overwriting it.
+  async function updateFile(
+    path: string,
+    branch: string,
+    message: string,
+    edit: (text: string) => string,
+  ) {
+    const endpoint =
+      "/contents/" + path.split("/").map(encodeURIComponent).join("/");
+    for (let attempt = 0; ; attempt++) {
+      const file = await json<{ content: string; sha: string }>(
+        "GET",
+        endpoint + "?ref=" + encodeURIComponent(branch),
+      );
+      const original = Buffer.from(file.content, "base64").toString("utf8");
+      const next = edit(original);
+      if (next === original) return;
+      const res = await call("PUT", endpoint, {
+        branch,
+        message,
+        sha: file.sha,
+        content: Buffer.from(next).toString("base64"),
+      });
+      if (res.ok) return;
+      if (res.status !== 409 || attempt > 0)
+        throw new Error("GitHub update failed: " + res.status);
+    }
+  }
+
   /** Names of the entries in a directory on `branch`. */
   async function listDir(path: string, branch: string): Promise<string[]> {
     const entries = await json<{ name: string }[]>(
@@ -167,5 +197,5 @@ export function createGitHub({
     }
   }
 
-  return { readFile, listDir, createFile, commitFiles };
+  return { readFile, updateFile, listDir, createFile, commitFiles };
 }

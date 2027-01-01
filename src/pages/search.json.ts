@@ -64,6 +64,11 @@ export const GET: APIRoute = async () => {
               ? `/${noteSlugs.get(entry.id)}`
               : getEntryPath(name, entry.id),
             collection: name,
+            // File identity survives note permalink renumbering. Only published,
+            // taggable entries participate in the home server's review queue.
+            ...("tags" in data
+              ? { source: entry.filePath, tags: data.tags }
+              : {}),
             title: "title" in data ? titleText(data.title) : "",
             date: publishedOn
               ? isNote

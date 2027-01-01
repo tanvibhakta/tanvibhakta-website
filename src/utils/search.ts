@@ -39,6 +39,8 @@ export interface SearchDoc {
   href: string;
   /** Collection key, e.g. "blog" — what the collection filter compares. */
   collection: string;
+  source?: string;
+  tags?: string[];
   /** Plain-text title; empty for title-less notes. */
   title: string;
   /**

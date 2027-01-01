@@ -1,3 +1,4 @@
+import { handleTagButton } from "../../src/utils/review-bot";
 import { formatMarkdown } from "../../src/utils/format-markdown";
 import { createGitHub } from "../../src/utils/github-commit";
 import { toSiteWebp } from "../../src/utils/image-profile";
@@ -62,6 +63,10 @@ export default async (req: Request): Promise<Response> => {
   }
 
   const update = await req.json();
+  if (update.callback_query) {
+    await handleTagButton(update.callback_query);
+    return Response.json({ ok: true });
+  }
   const message: TelegramMessage | undefined = update.message;
   if (!message) return skip("not a new message");
   if (String(message.from?.id) !== process.env.TELEGRAM_ALLOWED_USER_ID) {
