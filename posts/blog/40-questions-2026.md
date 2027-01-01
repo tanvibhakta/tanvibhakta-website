@@ -1,10 +1,10 @@
 ---
-title: "40 questions - 2026"
+title: "2026 in 34 questions"
 publishedOn: 2027-01-01T16:54:48Z
 draft: false
 ---
 
-[40 questions](https://stephango.com/40-questions) by Steph Ango
+Picked up and answered a large number of Steph Ango's [40 questions](https://stephango.com/40-questions).
 
 ## 1. What did you do this year that you’d never done before?
 
