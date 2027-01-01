@@ -170,6 +170,16 @@ const pages = defineCollection({
     // lastUpdatedOn is bumped by hand for content edits, not reformatting.
     publishedOn: z.date().optional(),
     lastUpdatedOn: z.date().optional(),
+    // Keep tables in the CMS's .md pages. Filter and select name columns,
+    // group names the dropdown built from the page's section headings.
+    table: z
+      .object({
+        filter: z.string(),
+        order: z.array(z.string()).optional(),
+        select: z.string().optional(),
+        group: z.string().optional(),
+      })
+      .optional(),
   }),
 });
 
