@@ -69,7 +69,10 @@ if (plainTitle) {
        a wide code block or URL would set its width. max-md:max-w caps it to
        the screen on phones so such content scrolls or wraps inside it. -->
   <article
-    class="mx-8 max-md:max-w-[calc(100%-4rem)] md:w-1/2 leading-6 pb-8 mt-6 md:mt-8 prose md:prose-lg ld:prose-xl prose-stone prose-headings:font-literata prose-headings:font-bold"
+    class:list={[
+      "mx-8 max-md:max-w-[calc(100%-4rem)] md:w-1/2 leading-6 pb-8 mt-6 md:mt-8 prose md:prose-lg ld:prose-xl prose-stone prose-headings:font-literata prose-headings:font-bold",
+      frontmatter?.table && "lg:w-3/5 lg:max-w-3xl",
+    ]}
   >
     {
       frontmatter?.title && (

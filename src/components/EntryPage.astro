@@ -2,6 +2,7 @@
 import { render } from "astro:content";
 import ProseLayout from "../layouts/ProseLayout.astro";
 import AudioPlayer from "./AudioPlayer.astro";
+import Table from "./Table.astro";
 import { mdxComponents } from "./mdx-components";
 import { getReadingTimeMinutes } from "../utils/reading-time";
 import {
@@ -103,7 +104,15 @@ if (presentation.navNoun) {
     next,
   }}
 >
-  <Content components={mdxComponents} />
+  {
+    entry.data.table ? (
+      <Table {...entry.data.table}>
+        <Content components={mdxComponents} />
+      </Table>
+    ) : (
+      <Content components={mdxComponents} />
+    )
+  }
   {
     audio && (
       <AudioPlayer
