@@ -83,7 +83,10 @@ const { filter, order, select, group } = Astro.props;
     for (const row of rows) {
       [...row.cells].forEach((td, i) => {
         // Keep dropdown labels together while the table is in columns.
-        if (i === selectCol) td.classList.add("@min-[34rem]:whitespace-nowrap");
+        if (i === selectCol) {
+          td.dataset.selectCol = "";
+          td.classList.add("@min-[34rem]:whitespace-nowrap");
+        }
         if (i === hiddenCol) td.dataset.filterCol = "";
         td.dataset.slot = slot(i);
         // A "—" placeholder reads fine in a grid but is noise when stacked.
@@ -207,7 +210,7 @@ const { filter, order, select, group } = Astro.props;
     .data-table[data-enhanced] :global(tbody td) {
       padding: 0;
     }
-    .data-table :global(tbody td[data-slot="a"]) {
+    .data-table :global(tbody td[data-slot="a"]:not([data-select-col])) {
       font-weight: 600;
     }
     .data-table :global(tbody td[data-slot="rest"]) {

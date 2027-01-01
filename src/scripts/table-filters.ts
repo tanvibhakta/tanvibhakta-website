@@ -66,10 +66,10 @@ export function addTableFilters(
   });
 
   const controls = document.createElement("div");
-  controls.className = "mb-3 flex flex-wrap items-center gap-2";
+  controls.className = "mb-3 flex flex-col gap-2";
 
   const bar = document.createElement("div");
-  bar.className = "flex flex-wrap gap-2";
+  bar.className = "flex flex-wrap gap-2 @max-sm:grid @max-sm:grid-cols-2";
   bar.setAttribute("role", "group");
   bar.setAttribute("aria-label", `Filter by ${labels[col]}`);
   controls.append(bar);
@@ -100,6 +100,9 @@ export function addTableFilters(
     return { chip, value, title };
   });
 
+  const dropdowns = document.createElement("div");
+  dropdowns.className = "flex flex-col gap-2 @md:flex-row @md:flex-wrap";
+
   function dropdown(label: string, values: string[]) {
     const select = document.createElement("select");
     select.className =
@@ -114,7 +117,7 @@ export function addTableFilters(
       select.append(option);
     }
     select.addEventListener("change", update);
-    controls.append(select);
+    dropdowns.append(select);
     return select;
   }
 
@@ -131,6 +134,8 @@ export function addTableFilters(
           entries.flatMap((entry) => entry.types),
         )
       : null;
+
+  if (dropdowns.childElementCount) controls.append(dropdowns);
 
   const message = document.createElement("div");
   message.setAttribute("role", "status");
