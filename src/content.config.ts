@@ -1,5 +1,6 @@
-import { z, defineCollection } from "astro:content";
+import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
+import { z } from "astro/zod";
 import { TAG_SLUG_PATTERN } from "./utils/tag-slug";
 
 // Tags are free-form; the site-wide tag list is derived from posts (see

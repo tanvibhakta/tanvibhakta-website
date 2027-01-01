@@ -136,5 +136,8 @@ rehype plugins (`.anchor-link`) belong in `src/styles/global.css`.
 ## Development Notes
 
 - Content files should follow the established frontmatter schema (title, publishedOn)
+- In `.astro` files a line break between inline elements or text renders no
+  space (Astro's default `compressHTML: "jsx"`); write `{" "}` where the space
+  matters. Markdown and MDX are unaffected.
 - New content types require updates to both `src/content.config.ts` and corresponding page routes
 - The site deploys to Netlify with build status badge in README

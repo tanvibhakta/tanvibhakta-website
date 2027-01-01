@@ -19,7 +19,7 @@ const frontmatter = SECTIONS.blog;
               <a
                 href={`/blog/${blogPost.id}`}
                 set:html={titleHtml(blogPost.data.title)}
-              />
+              />{" "}
               <span class="date">
                 {blogPost.data.publishedOn.toLocaleDateString("en-US", {
                   day: "numeric",
