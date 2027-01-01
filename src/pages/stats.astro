@@ -58,42 +58,34 @@ for (const r of records)
   <p>
     {n(words.words)} words in {posts(words.posts)}
   </p>
-  {
-    [
-      { heading: "By section", tallies: words.bySection },
-      { heading: "By year", tallies: words.byYear },
-    ].map(({ heading, tallies }) => (
-      <section>
-        <h3>{heading}</h3>
-        <ul class="stats-list">
-          {tallies.map((tally) => (
-            <li>
-              {tally.href ? (
-                <a href={tally.href}>{tally.label}</a>
-              ) : (
-                tally.label
-              )}{" "}
-              <span class="text-[0.8rem] opacity-60">
-                {posts(tally.posts)}, {n(tally.words)} words
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))
-  }
+  {[
+    { heading: "By section", tallies: words.bySection },
+    { heading: "By year", tallies: words.byYear },
+  ].map(({ heading, tallies }) => (
+    <section>
+      <h3>{heading}</h3>
+      <ul class="stats-list">
+        {tallies.map((tally) => (
+          <li>
+            {tally.href ? <a href={tally.href}>{tally.label}</a> : tally.label}{" "}
+            <span class="text-[0.8rem] opacity-60">
+              {posts(tally.posts)}, {n(tally.words)} words
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
   <h2>Links</h2>
   <p>An overview of all the places I have linked to from this blog.</p>
   <section>
     <h3>Internal Links</h3>
     <StatsList rows={internalRows} backlinks={backlinks} />
   </section>
-  {
-    outgoingSections.map((section) => (
-      <section>
-        <h3>{section.heading}</h3>
-        <StatsList rows={section.groups} backlinks={backlinks} />
-      </section>
-    ))
-  }
+  {outgoingSections.map((section) => (
+    <section>
+      <h3>{section.heading}</h3>
+      <StatsList rows={section.groups} backlinks={backlinks} />
+    </section>
+  ))}
 </ProseLayout>

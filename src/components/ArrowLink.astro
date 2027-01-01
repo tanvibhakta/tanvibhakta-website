@@ -23,21 +23,19 @@ const back = direction === "back";
 const LINK_CLASS = "no-underline hover:underline";
 ---
 
-{
-  title ? (
-    <>
-      <span class="block text-sm text-stone-500">
-        {back && <span aria-hidden="true">←&nbsp;</span>}
-        {label}
-        {!back && <span aria-hidden="true">&nbsp;→</span>}
-      </span>
-      <a href={href} class={LINK_CLASS} set:html={titleHtml(title)} />
-    </>
-  ) : (
-    <a href={href} class={LINK_CLASS}>
+{title ? (
+  <>
+    <span class="block text-sm text-stone-500">
       {back && <span aria-hidden="true">←&nbsp;</span>}
       {label}
       {!back && <span aria-hidden="true">&nbsp;→</span>}
-    </a>
-  )
-}
+    </span>
+    <a href={href} class={LINK_CLASS} set:html={titleHtml(title)} />
+  </>
+) : (
+  <a href={href} class={LINK_CLASS}>
+    {back && <span aria-hidden="true">←&nbsp;</span>}
+    {label}
+    {!back && <span aria-hidden="true">&nbsp;→</span>}
+  </a>
+)}

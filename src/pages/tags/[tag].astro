@@ -30,40 +30,40 @@ const frontmatter = { title: tag };
 ---
 
 <ProseLayout frontmatter={frontmatter}>
-  <p><ArrowLink href="/tags" label="all tags" /></p>
-  {
-    sections.map(({ label, posts }) => (
-      <section>
-        <h2>{label}</h2>
-        <ul>
-          <p>
-            {posts.map((post) => {
-              const title = (post.data as { title?: string }).title;
-              // Titled posts link by title; title-less notes have no title
-              // to fake, so they link by their timestamp (a semantic <time>).
-              return title ? (
-                <li>
-                  <a href={post.href} set:html={titleHtml(title)} />{" "}
-                  <span class="date">
-                    {formatLongDate(post.data.publishedOn)}
-                  </span>
-                </li>
-              ) : (
-                <li>
-                  <time datetime={post.data.publishedOn.toISOString()}>
-                    {formatNoteTimestamp(post.data.publishedOn)}
-                  </time>{" "}
-                  <a href={post.href} class="date">
-                    permalink
-                  </a>
-                </li>
-              );
-            })}
-          </p>
-        </ul>
-      </section>
-    ))
-  }
+  <p>
+    <ArrowLink href="/tags" label="all tags" />
+  </p>
+  {sections.map(({ label, posts }) => (
+    <section>
+      <h2>{label}</h2>
+      <ul>
+        <p>
+          {posts.map((post) => {
+            const title = (post.data as { title?: string }).title;
+            // Titled posts link by title; title-less notes have no title
+            // to fake, so they link by their timestamp (a semantic <time>).
+            return title ? (
+              <li>
+                <a href={post.href} set:html={titleHtml(title)} />{" "}
+                <span class="date">
+                  {formatLongDate(post.data.publishedOn)}
+                </span>
+              </li>
+            ) : (
+              <li>
+                <time datetime={post.data.publishedOn.toISOString()}>
+                  {formatNoteTimestamp(post.data.publishedOn)}
+                </time>{" "}
+                <a href={post.href} class="date">
+                  permalink
+                </a>
+              </li>
+            );
+          })}
+        </p>
+      </ul>
+    </section>
+  ))}
 </ProseLayout>
 
 <style>

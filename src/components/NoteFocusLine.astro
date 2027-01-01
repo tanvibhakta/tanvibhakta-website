@@ -38,7 +38,8 @@ const gradient = `note-focus-${Math.random().toString(36).slice(2)}`;
     fill="none"
     stroke="var(--color-stone-300)"
     stroke-width="1.5"
-    vector-effect="non-scaling-stroke"></path>
+    vector-effect="non-scaling-stroke"
+  ></path>
   <defs>
     <linearGradient
       id={gradient}
@@ -48,11 +49,17 @@ const gradient = `note-focus-${Math.random().toString(36).slice(2)}`;
       x2="0"
       y2="100"
     >
-      <stop offset="0.15" stop-color="var(--color-stone-500)" stop-opacity="0"
+      <stop
+        offset="0.15"
+        stop-color="var(--color-stone-500)"
+        stop-opacity="0"
       ></stop>
       <stop offset="0.4" stop-color="var(--color-stone-500)"></stop>
       <stop offset="0.6" stop-color="var(--color-stone-500)"></stop>
-      <stop offset="0.85" stop-color="var(--color-stone-500)" stop-opacity="0"
+      <stop
+        offset="0.85"
+        stop-color="var(--color-stone-500)"
+        stop-opacity="0"
       ></stop>
     </linearGradient>
   </defs>
@@ -60,5 +67,6 @@ const gradient = `note-focus-${Math.random().toString(36).slice(2)}`;
     d={`M${x} 15 V85`}
     stroke={`url(#${gradient})`}
     stroke-width="3.5"
-    vector-effect="non-scaling-stroke"></path>
+    vector-effect="non-scaling-stroke"
+  ></path>
 </svg>

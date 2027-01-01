@@ -453,8 +453,10 @@ arrows dead keys otherwise.
     id="lightbox-close"
     class="lightbox-close"
     type="button"
-    aria-label="Close">✕</button
+    aria-label="Close"
   >
+    ✕
+  </button>
   <div class="lightbox-strip" id="lightbox-strip"></div>
 </dialog>
 

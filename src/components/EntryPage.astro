@@ -98,27 +98,25 @@ if (presentation.navNoun) {
   hidePublishedOn={presentation.hidePublishedOn}
   showLastUpdatedOn={presentation.showLastUpdatedOn}
   noindex={noindex}
-  sectionNav={presentation.navNoun && {
-    noun: presentation.navNoun,
-    prev,
-    next,
-  }}
+  sectionNav={
+    presentation.navNoun && {
+      noun: presentation.navNoun,
+      prev,
+      next,
+    }
+  }
 >
-  {
-    entry.data.table ? (
-      <Table {...entry.data.table}>
-        <Content components={mdxComponents} />
-      </Table>
-    ) : (
+  {entry.data.table ? (
+    <Table {...entry.data.table}>
       <Content components={mdxComponents} />
-    )
-  }
-  {
-    audio && (
-      <AudioPlayer
-        src={audio}
-        title={audioTitle ?? presentation.audioFallbackTitle}
-      />
-    )
-  }
+    </Table>
+  ) : (
+    <Content components={mdxComponents} />
+  )}
+  {audio && (
+    <AudioPlayer
+      src={audio}
+      title={audioTitle ?? presentation.audioFallbackTitle}
+    />
+  )}
 </ProseLayout>

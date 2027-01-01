@@ -14,34 +14,30 @@ const { Content } = latestWeeknote
 ---
 
 <ProseLayout frontmatter={SECTIONS.weeknotes}>
-  {
-    latestWeeknote && (
-      <article>
-        <h1 set:html={titleHtml(latestWeeknote.data.title)} />
-        <Content />
-      </article>
-    )
-  }
+  {latestWeeknote && (
+    <article>
+      <h1 set:html={titleHtml(latestWeeknote.data.title)} />
+      <Content />
+    </article>
+  )}
 
-  {
-    previousWeeknotes.length > 0 && (
-      <section>
-        <h2>Previous weeknotes</h2>
-        <ul>
-          {previousWeeknotes.map((weeknote) => {
-            return (
-              <li>
-                <a
-                  href={`/weeknotes/${weeknote.id}`}
-                  set:html={titleHtml(weeknote.data.title)}
-                />
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-    )
-  }
+  {previousWeeknotes.length > 0 && (
+    <section>
+      <h2>Previous weeknotes</h2>
+      <ul>
+        {previousWeeknotes.map((weeknote) => {
+          return (
+            <li>
+              <a
+                href={`/weeknotes/${weeknote.id}`}
+                set:html={titleHtml(weeknote.data.title)}
+              />
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  )}
 </ProseLayout>
 
 <style>
