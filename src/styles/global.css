@@ -1,5 +1,13 @@
-@import url("https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800");
-@import url("https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,200..900;1,7..72,200..900&display=swap");
+/* Fonts are served from our own domain: a stylesheet imported from Google
+   held up the first render by about a second on a phone.
+   Open Sans is the static files, not the variable font, on purpose: prose asks
+   for weight 500 on links, which falls back to 400 here but would render
+   bolder with a variable font. */
+@import "@fontsource/open-sans/400.css";
+@import "@fontsource/open-sans/600.css";
+@import "@fontsource/open-sans/700.css";
+@import "@fontsource-variable/literata/opsz.css";
+@import "@fontsource-variable/literata/opsz-italic.css";
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 @plugin "@tailwindcss/forms";
@@ -52,7 +60,7 @@ a:visited {
 }
 
 @theme {
-  --font-literata: "Literata", serif;
+  --font-literata: "Literata Variable", serif;
   /* The site's accent (Tailwind's red-700); <Table>'s focus ring uses it.
      As a theme colour it also yields utilities (text-primary, …). */
   --color-primary: oklch(50.5% 0.213 27.518);
