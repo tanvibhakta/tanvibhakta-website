@@ -16,6 +16,14 @@ They said they had a tendency to get stuck in the research phase and burn themse
 
 I want the blog to be just functional enough (posts, comments, RSS feed, mailing list, light and dark theme, exports) but limiting after that (hard to add images, I don't think videos work, look and feel customization) - discover what you need by doing.
 
+On 7 July 2026, someone in the same IndieWebClub Chitchat WhatsApp group was trying to decide whether to write a single post about calm tech or start a series. I wrote this at 3:15–3:16 pm IST.
+
+> I'd think of it this way: which option is the least friction (and the most likely to actually get you to write?)
+
+> With your own website, you can always change your mind. You can publish the individual post now, and when you publish the one for next year you can come back and add the year to this one
+
+> Or you could start a series, do only three, and then decide to number it by month instead. When we consumethings on the internet things feel so permanent, and like everyone else has it figured out. But i like to remind myself that I can always change my mind in my own house.
+
 ## Why not Medium, or Substack?
 
 [vc money, paywalls, not your work]
