@@ -36,6 +36,23 @@ Pre-commit hook runs automatically:
 
 ## ✍️ Writing Content
 
+### Scheduling a post
+
+In Sveltia, choose a future **Publish Date**, turn **Draft** off and save.
+This works for Blog, Poetry, Weeknotes and Digital Garden. Turn Draft back
+on to cancel and restore the shareable draft link. Scheduled posts have no
+site URL until publication. The Markdown stays visible on GitHub.
+
+Every save builds the site. When a post is pending, Netlify runs an hourly
+check at the minute of the next publication, rounded up to a whole minute.
+Only a due post triggers a rebuild. Any build publishes all due posts and
+removes the timer if the queue is empty. A failed build retries next hour.
+
+For a new Netlify site, create a [build hook](https://docs.netlify.com/build/configure-builds/build-hooks/)
+for `main` and store its URL in `SCHEDULED_POSTS_BUILD_HOOK` for production
+functions. Keep this URL secret. The build only writes the next timestamp
+and schedule into the [generated function](https://docs.netlify.com/build/frameworks/frameworks-api/#netlifyv1functions).
+
 **Links in markdown:** Always use relative paths, not full URLs.
 
 ```markdown

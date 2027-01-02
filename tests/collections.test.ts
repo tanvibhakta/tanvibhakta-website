@@ -5,18 +5,13 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 // looser signature instead (same pattern as feeds.test.ts).
 type TestEntry = {
   id: string;
+  collection: string;
   data: { publishedOn: Date; draft?: boolean };
 };
 
 const mocks = vi.hoisted(() => ({
   getCollection: vi.fn(
-    async (
-      _name: string,
-      filter?: (entry: {
-        id: string;
-        data: { publishedOn: Date; draft?: boolean };
-      }) => boolean,
-    ) => {
+    async (_name: string, filter?: (entry: TestEntry) => boolean) => {
       const entries: TestEntry[] = [];
       return filter ? entries.filter(filter) : entries;
     },
@@ -62,10 +57,15 @@ import {
   byPublishedOn,
   newestFirst,
   getPublishedEntriesSorted,
+  getDraftEntries,
+  publicationState,
 } from "../src/utils/collections";
+
+import { GET as nextPublication } from "../src/pages/next-publication.json";
 
 const entry = (id: string, publishedOn: string, draft = false): TestEntry => ({
   id,
+  collection: "blog",
   data: { publishedOn: new Date(publishedOn), draft },
 });
 
@@ -132,5 +132,46 @@ describe("getPublishedEntriesSorted", () => {
   it("returns oldest first for prev/next reading order", async () => {
     const sorted = await getPublishedEntriesSorted("blog", "oldestFirst");
     expect(sorted.map((p) => p.id)).toEqual(["old-post", "new-post"]);
+  });
+});
+
+describe("scheduled publishing", () => {
+  it("reserves preview links for drafts and schedules only the earliest pending post", async () => {
+    const later = new Date(Date.now() + 86400000);
+    const first = new Date(Date.now() + 3600000);
+    const posts = [
+      entry("later", later.toISOString()),
+      entry("draft", first.toISOString(), true),
+      { ...entry("first", first.toISOString()), collection: "poetry" },
+    ];
+    mocks.getCollection.mockImplementation(async (name, filter) =>
+      posts.filter(
+        (post) => post.collection === name && (!filter || filter(post)),
+      ),
+    );
+    expect(await getPublishedEntriesSorted("blog")).toEqual([]);
+    expect((await getDraftEntries("blog")).map((p) => p.id)).toEqual(["draft"]);
+    expect(await (await nextPublication()).json()).toBe(first.getTime());
+    posts[2].data.draft = true;
+    expect(await (await nextPublication()).json()).toBe(later.getTime());
+    posts[0].data.draft = true;
+    expect(await (await nextPublication()).json()).toBeNull();
+  });
+
+  it("publishes at the selected instant and leaves notes and pages alone", () => {
+    const time = new Date("2030-06-03T10:00:00+05:30");
+    const post = entry("post", time.toISOString());
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(time.getTime() - 1);
+      expect(publicationState(post)).toBe("scheduled");
+      for (const collection of ["pages", "notes"]) {
+        expect(publicationState({ ...post, collection })).toBe("published");
+      }
+      vi.setSystemTime(time);
+      expect(publicationState(post)).toBe("published");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

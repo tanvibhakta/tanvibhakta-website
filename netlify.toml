@@ -4,7 +4,7 @@
 # didn't change, and production served stale markup that CI's clean build
 # (and its tests) never saw. A clean build of every page takes ~12s.
 [build]
-  command = "rm -rf node_modules/.astro && pnpm run build"
+  command = "rm -rf node_modules/.astro && pnpm run build && node scripts/schedule-posts.mjs"
   publish = "dist"
 
 [build.environment]

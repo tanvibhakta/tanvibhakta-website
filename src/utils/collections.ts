@@ -15,17 +15,37 @@ export function getEntryPath(collectionName: CollectionName, id: string) {
   return segment ? `/${segment}/${id}` : `/${id}`;
 }
 
-/**
- * Filter predicate that excludes draft entries. Collections without a
- * `draft` field (e.g. notes) are always published.
- * Use with getCollection's built-in filter: getCollection("blog", isPublished)
- */
-export const isPublished = ({ data }: { data: object }) =>
-  !("draft" in data && data.draft);
+export const SCHEDULED_COLLECTIONS = [
+  "blog",
+  "weeknotes",
+  "poetry",
+  "digitalGarden",
+] as const satisfies readonly CollectionName[];
 
-/**
- * Get all published (non-draft) entries from a collection.
- */
+type PublicationEntry = {
+  collection: string;
+  data: { draft?: boolean; publishedOn?: Date };
+};
+
+// Keep one cutoff throughout a static build, even if a post comes due
+// between generating its route, the feeds and the next publication time.
+const buildTime = Date.now();
+
+export function publicationState({ collection, data }: PublicationEntry) {
+  if (data.draft) return "draft";
+  // Notes store local wall time and pages only have a calendar date.
+  if (
+    SCHEDULED_COLLECTIONS.some((name) => name === collection) &&
+    data.publishedOn &&
+    data.publishedOn.getTime() > (import.meta.env.DEV ? Date.now() : buildTime)
+  )
+    return "scheduled";
+  return "published";
+}
+
+export const isPublished = (entry: PublicationEntry) =>
+  publicationState(entry) === "published";
+
 export async function getPublishedEntries<C extends CollectionName>(
   collectionName: C,
 ) {
@@ -79,13 +99,12 @@ export async function getPublishedEntriesSorted<C extends DatedCollectionName>(
   return entries.sort(order === "newestFirst" ? newestFirst : byPublishedOn);
 }
 
-/**
- * Get all draft entries from a collection. Used by the /drafts/ routes,
- * which build hidden-but-linkable review pages. Defined as the negation of
- * isPublished so the two provably partition every collection.
- */
+// Only explicit drafts get a shareable preview. Scheduled posts have no route.
 export async function getDraftEntries(collectionName: CollectionName) {
-  return getCollection(collectionName, (entry) => !isPublished(entry));
+  return getCollection(
+    collectionName,
+    (entry) => publicationState(entry) === "draft",
+  );
 }
 
 /**
