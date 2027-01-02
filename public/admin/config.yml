@@ -27,17 +27,16 @@ collections:
         direction: descending
     fields:
       - { label: Title, name: title, widget: string }
-      # "{{now}}" prefills when the entry is first created in the editor, not
-      # when Publish is hit — adjust before publishing if the draft sat a while.
-      - {
-          label: Publish Date,
-          name: publishedOn,
-          widget: datetime,
-          date_format: YYYY-MM-DD,
-          time_format: "HH:mm",
-          format: "YYYY-MM-DDTHH:mm:ssZ",
-          default: "{{now}}",
-        }
+      # Sveltia prefills this when the editor opens, even for a long-lived draft.
+      - &publishDate
+        label: Publish Date
+        name: publishedOn
+        widget: datetime
+        date_format: YYYY-MM-DD
+        time_format: "HH:mm"
+        format: "YYYY-MM-DDTHH:mm:ssZ"
+        default: "{{now}}"
+        hint: "To schedule, choose a future time, turn off Draft and save. Turn Draft back on to cancel."
       - {
           label: Draft,
           name: draft,
@@ -106,17 +105,7 @@ collections:
         direction: descending
     fields:
       - { label: Title, name: title, widget: string }
-      # "{{now}}" prefills when the entry is first created in the editor, not
-      # when Publish is hit — adjust before publishing if the draft sat a while.
-      - {
-          label: Publish Date,
-          name: publishedOn,
-          widget: datetime,
-          date_format: YYYY-MM-DD,
-          time_format: "HH:mm",
-          format: "YYYY-MM-DDTHH:mm:ssZ",
-          default: "{{now}}",
-        }
+      - *publishDate
       - {
           label: Draft,
           name: draft,
@@ -157,17 +146,7 @@ collections:
         direction: descending
     fields:
       - { label: Title, name: title, widget: string }
-      # "{{now}}" prefills when the entry is first created in the editor, not
-      # when Publish is hit — adjust before publishing if the draft sat a while.
-      - {
-          label: Publish Date,
-          name: publishedOn,
-          widget: datetime,
-          date_format: YYYY-MM-DD,
-          time_format: "HH:mm",
-          format: "YYYY-MM-DDTHH:mm:ssZ",
-          default: "{{now}}",
-        }
+      - *publishDate
       - {
           label: Draft,
           name: draft,
@@ -200,17 +179,7 @@ collections:
         direction: descending
     fields:
       - { label: Title, name: title, widget: string }
-      # "{{now}}" prefills when the entry is first created in the editor, not
-      # when Publish is hit — adjust before publishing if the draft sat a while.
-      - {
-          label: Publish Date,
-          name: publishedOn,
-          widget: datetime,
-          date_format: YYYY-MM-DD,
-          time_format: "HH:mm",
-          format: "YYYY-MM-DDTHH:mm:ssZ",
-          default: "{{now}}",
-        }
+      - *publishDate
       - {
           label: Last Updated,
           name: lastUpdatedOn,
