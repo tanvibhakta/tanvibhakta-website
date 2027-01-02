@@ -67,6 +67,14 @@ can't cover:
 Site-wide element defaults, `@theme`/`@plugin` config, and classes emitted by
 rehype plugins (`.anchor-link`) belong in `src/styles/global.css`.
 
+### Fonts
+
+- Open Sans and Literata are npm packages (`@fontsource/…`) imported in
+  `global.css` and served from our own domain. Don't add a Google Fonts
+  `@import`: it blocks the first render on another server.
+- `/_astro/*` files are cached for a year (`netlify.toml`); their names change
+  with their contents.
+
 ### Images
 
 - Post images live in a sibling `images/` folder per collection

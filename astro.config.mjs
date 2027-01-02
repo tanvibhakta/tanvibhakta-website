@@ -30,6 +30,13 @@ export default defineConfig({
   },
 
   vite: {
+    build: {
+      // Vite embeds small files in the CSS as base64. For fonts that would
+      // make every page download alphabets it never shows (+14KB of CSS);
+      // as separate files the browser fetches only the ones a page needs.
+      assetsInlineLimit: (file) =>
+        file.endsWith(".woff2") ? false : undefined,
+    },
     // Cast needed: @tailwindcss/vite types against vite 7 while astro bundles
     // vite 6, so the two Plugin types are structurally close but not identical.
     plugins: [

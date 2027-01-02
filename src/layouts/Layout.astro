@@ -1,5 +1,6 @@
 ---
 import "/src/styles/global.css";
+import openSansUrl from "@fontsource/open-sans/files/open-sans-latin-400-normal.woff2?url";
 import Lightbox from "../components/Lightbox.astro";
 import { SITE_TAB_TITLE, SITE_DESCRIPTION } from "../utils/site";
 import { getPageName } from "../utils/sections";
@@ -21,7 +22,14 @@ const fullTitle = pageName ? `${pageName} | ${SITE_TAB_TITLE}` : SITE_TAB_TITLE;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
-    <link rel="stylesheet" type="text/css" href="/src/styles/global.css" />
+    <!-- The body font, used on every page: fetch it alongside the CSS. -->
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href={openSansUrl}
+      crossorigin
+    />
     <meta name="generator" content={Astro.generator} />
     <meta name="author" content="Tanvi Bhakta" />
     {noindex && <meta name="robots" content="noindex, nofollow" />}

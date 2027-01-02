@@ -17,6 +17,12 @@ importers:
       '@astrojs/sitemap':
         specifier: ^3.7.4
         version: 3.7.4
+      '@fontsource-variable/literata':
+        specifier: ^6.0.4
+        version: 6.0.4
+      '@fontsource/open-sans':
+        specifier: ^6.0.2
+        version: 6.0.2
       '@iconify-json/lucide':
         specifier: ^1.2.129
         version: 1.2.129
@@ -790,6 +796,12 @@ packages:
 
   '@fastify/busboy@3.2.7':
     resolution: {integrity: sha512-IVR+ecpSAJX1VOn0VsDccT8dIqgekrpzxgDrZxdZoz+DCYh3OyYyaBS52zsz+qu6ruPeMrFo2fjZoMvp8SLYnQ==}
+
+  '@fontsource-variable/literata@6.0.4':
+    resolution: {integrity: sha512-mdBp9KiE4lB8pTuHFcYV9w79dMENeeVehqZGRVpk8CvzS4QeNPG04HDkj/wTycHGRHQJdyTBBV64cZLfK7pkOA==}
+
+  '@fontsource/open-sans@6.0.2':
+    resolution: {integrity: sha512-U4YYaEAxKVNcUmoiHkgeX1yUHXyWCodCH7uNRzvDMU/X569Fc6FxToXZ6CnODIQcXqNKt7sieVQP5eyOkXhxqw==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -4473,6 +4485,10 @@ snapshots:
       levn: 0.4.1
 
   '@fastify/busboy@3.2.7': {}
+
+  '@fontsource-variable/literata@6.0.4': {}
+
+  '@fontsource/open-sans@6.0.2': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

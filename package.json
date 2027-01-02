@@ -22,6 +22,8 @@
     "@astrojs/mdx": "^4.3.14",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.4",
+    "@fontsource-variable/literata": "^6.0.4",
+    "@fontsource/open-sans": "^6.0.2",
     "@iconify-json/lucide": "^1.2.129",
     "@netlify/blobs": "^11.1.15",
     "@tailwindcss/vite": "^4.3.3",
