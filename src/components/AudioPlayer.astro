@@ -1,16 +1,32 @@
 ---
+import { getAudioPeaks } from "../utils/audio-peaks";
+
 interface Props {
   src: string;
   title: string;
 }
 
 const { src, title } = Astro.props;
+const waveform = await getAudioPeaks(src);
+
+// The controls read 0:00 / 0:00 until the audio loads, so show the length.
+const seconds = waveform && Math.round(waveform.duration);
+const length =
+  seconds &&
+  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 ---
 
 <div class="not-prose">
-  <p class="audio-player__title">{title}</p>
+  <p class="audio-player__title">
+    {title}
+    {length && <span class="opacity-75">{length}</span>}
+  </p>
 
-  <figure class="audio-player" data-audio-src={src}>
+  <figure
+    class="audio-player"
+    data-peaks={waveform && JSON.stringify(waveform.peaks)}
+    data-duration={waveform?.duration}
+  >
     <div class="audio-player__waveform" aria-hidden="true"></div>
     {
       /* TODO(a11y): the post text is the transcript — make that explicit
@@ -18,7 +34,7 @@ const { src, title } = Astro.props;
          https://github.com/tanvibhakta/tanvibhakta-website/issues/123 */
     }
     {/* eslint-disable-next-line astro/jsx-a11y/media-has-caption */}
-    <audio class="audio-player__native" controls preload="metadata" src={src}>
+    <audio class="audio-player__native" controls preload="none" src={src}>
       Your browser does not support the audio element.
     </audio>
   </figure>
@@ -49,27 +65,28 @@ const { src, title } = Astro.props;
     width: 100%;
     margin-top: 0.5rem;
   }
-
-  .audio-player[data-wavesurfer-ready="true"] .audio-player__native {
-    display: none;
-  }
 </style>
 
 <script>
   import WaveSurfer from "wavesurfer.js";
 
-  const players = document.querySelectorAll<HTMLElement>("[data-audio-src]");
+  // The waveform comes from peaks computed at build time, and plays through
+  // the page's own <audio>, which is preload="none": nothing is downloaded
+  // until someone presses play. If this script fails, <audio> still works.
+  const players = document.querySelectorAll<HTMLElement>("[data-peaks]");
 
   players.forEach((player) => {
-    const src = player.dataset.audioSrc;
-    const waveformEl = player.querySelector<HTMLElement>(
+    const container = player.querySelector<HTMLElement>(
       ".audio-player__waveform",
     );
-    if (!src || !waveformEl) return;
+    const audio = player.querySelector("audio");
+    if (!container || !audio) return;
 
-    const ws = WaveSurfer.create({
-      container: waveformEl,
-      url: src,
+    WaveSurfer.create({
+      container,
+      media: audio,
+      peaks: [JSON.parse(player.dataset.peaks!)],
+      duration: Number(player.dataset.duration),
       waveColor: "oklch(70.8% 0 0)",
       progressColor: "oklch(20.5% 0 0)",
       cursorColor: "oklch(50.5% 0.213 27.518)",
@@ -79,19 +96,7 @@ const { src, title } = Astro.props;
       fillParent: true,
       normalize: true,
       dragToSeek: true,
-      mediaControls: true,
       height: 70,
-    });
-
-    ws.on("ready", () => {
-      player.dataset.wavesurferReady = "true";
-    });
-
-    ws.on("error", (err) => {
-      console.error("wavesurfer failed to load audio:", src, err);
-      // keep native audio visible on failure
-      delete player.dataset.wavesurferReady;
-      waveformEl.innerHTML = "";
     });
   });
 </script>

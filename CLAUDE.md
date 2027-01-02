@@ -89,6 +89,12 @@ rehype plugins (`.anchor-link`) belong in `src/styles/global.css`.
   `posts/notes/images/` (albums → one gallery note). Design:
   `docs/plans/2026-10-05-telegram-photo-notes-design.md`.
 
+### Audio
+
+- `audio:` frontmatter renders `AudioPlayer.astro`. Its waveform is computed
+  at build time (`src/utils/audio-peaks.ts`), and the recording itself is only
+  downloaded when someone presses play.
+
 ### Stats page
 
 - `/stats` counts every link in published posts' and pages' markdown at
